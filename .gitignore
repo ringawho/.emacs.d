@@ -1,0 +1,10 @@
+/auto-save-list
+/elpa
+/snippets
+custom.el
+custom.org
+orginit.el
+recentf
+*.elc
+
+org-clock.mp3

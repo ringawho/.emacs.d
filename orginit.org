@@ -1,0 +1,421 @@
+* Interface Tweaks
+#+begin_src emacs-lisp
+  (setq inhibit-startup-message t)
+  (tool-bar-mode 0)
+  (fset 'yes-or-no-p 'y-or-n-p)
+  (setq-default show-trailing-whitespace 't)
+#+end_src
+
+* Coding System
+#+begin_src emacs-lisp
+  (prefer-coding-system 'utf-8)
+  (set-language-environment 'utf-8)
+  (set-default-coding-systems 'utf-8)
+  (set-buffer-file-coding-system 'utf-8)
+  (set-clipboard-coding-system 'utf-8)
+  (set-file-name-coding-system 'utf-8)
+  (set-keyboard-coding-system 'utf-8)
+  (set-terminal-coding-system 'utf-8)
+  (set-selection-coding-system
+   (if (eq system-type 'windows-nt)
+       'gbk
+     'urf-8))
+  (modify-coding-system-alist 'process "*" 'utf-8)
+#+end_src
+
+* Org Mode Setup
+** Org Bullets
+#+begin_src emacs-lisp
+  (use-package org-bullets
+    :ensure t
+    :config (add-hook 'org-mode-hook (lambda  () (org-bullets-mode t))))
+#+end_src
+
+** Org Sticky Header
+#+begin_src emacs-lisp
+  (defun get-path (path-list)
+    (if path-list
+        (concat (car path-list)
+                (when (> (cl-list-length path-list) 1)
+                  " => ")
+                (get-path (cdr path-list)))))
+
+  (defun ringawho-test ()
+    (get-path (org-get-outline-path t)))
+
+  (use-package org-sticky-header
+    :ensure t
+    :config (add-hook 'org-mode-hook
+                      (lambda ()
+                        (fset 'org-sticky-header--fetch-stickyline (symbol-function 'ringawho-test))
+                        (org-sticky-header-mode))))
+#+end_src
+
+** Org Image
+#+begin_src emacs-lisp
+  (setq org-image-actual-width nil)
+
+  (defun org-image-paste ()
+    "Take a screenshot into a time stamped unique-named file in the
+    same directory as the org-buffer and insert a link to this file."
+    (interactive)
+    (let ((buffer-file (buffer-file-name)))
+      (when buffer-file
+        (let* ((file-base (file-name-base buffer-file))
+               (pic-dir (concat (file-name-directory buffer-file) file-base "-images/"))
+               (filename (concat (make-temp-name
+                                  (concat pic-dir
+                                          (format-time-string "%Y%m%d_%H%M%S_")))
+                                 ".png")))
+          (unless (file-exists-p pic-dir)
+            (make-directory pic-dir))
+          (shell-command
+           (concat "powershell -command \"
+             Add-Type -AssemblyName System.Windows.Forms;
+             if ($([System.Windows.Forms.Clipboard]::ContainsImage())) {
+               $image = [System.Windows.Forms.Clipboard]::GetImage();
+               $image.Save('" filename "', [System.Drawing.Imaging.ImageFormat]::Png);
+               Write-Output 'clipboard content saved as file'
+             } else {
+               Write-Output 'clipboard does not contain image data'
+             }\""))
+          (insert (concat "[[file:" filename "]]"))
+          (org-display-inline-images)))))
+#+end_src
+
+** Others
+#+begin_src emacs-lisp
+  (add-hook 'org-mode-hook (lambda ()
+                             (setq org-ellipsis " ↩")
+                             (setq org-clock-sound "~/.emacs.d/org-clock.mp3")
+                             (toggle-truncate-lines)
+                             (org-indent-mode)))
+#+end_src
+
+* Cursor
+#+begin_src emacs-lisp
+  (setq-default cursor-type '(bar . 4))
+  (setq blink-cursor-blinks 0)
+#+end_src
+
+* Indent (Not Used)
+#+begin_src emacs-lisp :tangle no
+  (setq-default c-basic-offset 4)
+  (setq-default indent-tabs-mode nil)
+  (setq-default tab-width 4)
+#+end_src
+
+* Scroll
+#+begin_src emacs-lisp
+  (when (display-graphic-p)
+    (setq mouse-wheel-scroll-amount '(1 ((shift) . 1))
+	  mouse-wheel-progressive-speed nil))
+  (setq scroll-step 1
+	scroll-margin 0
+	scroll-conservatively 100000)
+  (when (eq system-type 'windows-nt)  ;; The default scroll bar in windows is too wide
+    (set-frame-parameter nil 'scroll-bar-width 13))
+#+end_src
+
+* Auto Save
+[[https://github.com/manateelazycat/auto-save][Auto Save Repositories]]
+** Source Code
+#+begin_src emacs-lisp
+  (setq auto-save-idle 1
+        auto-save-silent nil
+        auto-save-delete-trailing-whitespace nil
+        auto-save-disable-predicates nil)
+
+  (setq auto-save-timer nil)
+
+  ;; Turn off Emacs' default auto-save (generate #foo# file)
+  (setq auto-save-default nil)
+
+  (defun auto-save-buffers ()
+    (interactive)
+    (let ((autosave-buffer-list))
+      (ignore-errors
+        (save-excursion
+          (dolist (buf (buffer-list))
+            (set-buffer buf)
+            (when (and
+                   ;; Buffer associate with a filename?
+                   (buffer-file-name)
+                   ;; Buffer is modifiable?
+                   (buffer-modified-p)
+                   ;; Yassnippet is not active?
+                   (or (not (boundp 'yas--active-snippets))
+                       (not yas--active-snippets))
+                   ;; Company is not active?
+                   (or (not (boundp 'company-candidates))
+                       (not company-candidates))
+                   ;; tell auto-save don't save
+                   (not (seq-some (lambda (predicate)
+                                    (funcall predicate))
+                                  auto-save-disable-predicates)))
+              (push (buffer-name) autosave-buffer-list)
+              (if auto-save-silent
+                  ;; `inhibit-message' can shut up Emacs, but we want
+                  ;; it doesn't clean up echo area during saving
+                  (with-temp-message ""
+                    (let ((inhibit-message t))
+                      (basic-save-buffer)))
+                (basic-save-buffer))
+              ))
+          ;; Tell user when auto save files.
+          (unless auto-save-silent
+            (cond
+             ;; It's stupid tell user if nothing to save.
+             ((= (length autosave-buffer-list) 1)
+              (message "# Saved %s" (car autosave-buffer-list)))
+             ((> (length autosave-buffer-list) 1)
+              (message "# Saved %d files: %s"
+                       (length autosave-buffer-list)
+                       (mapconcat 'identity autosave-buffer-list ", ")))))
+          ))))
+
+  (defun auto-save-delete-trailing-whitespace-except-current-line ()
+    (interactive)
+    (when auto-save-delete-trailing-whitespace
+      (let ((begin (line-beginning-position))
+            (end (line-end-position)))
+        (save-excursion
+          (when (< (point-min) begin)
+            (save-restriction
+              (narrow-to-region (point-min) (1- begin))
+              (delete-trailing-whitespace)))
+          (when (> (point-max) end)
+            (save-restriction
+              (narrow-to-region (1+ end) (point-max))
+              (delete-trailing-whitespace)))))))
+
+  (defun auto-save-set-timer ()
+    "Set the auto-save timer.
+  Cancel any previous timer."
+    (auto-save-cancel-timer)
+    (setq auto-save-timer
+          (run-with-idle-timer auto-save-idle t 'auto-save-buffers)))
+
+  (defun auto-save-cancel-timer ()
+    (when auto-save-timer
+      (cancel-timer auto-save-timer)
+      (setq auto-save-timer nil)))
+
+  (defun auto-save-enable ()
+    (interactive)
+    (auto-save-set-timer)
+    (add-hook 'before-save-hook 'auto-save-delete-trailing-whitespace-except-current-line)
+    (add-hook 'before-save-hook 'font-lock-flush))
+
+  (defun auto-save-disable ()
+    (interactive)
+    (auto-save-cancel-timer)
+    (remove-hook 'before-save-hook 'auto-save-delete-trailing-whitespace-except-current-line)
+    (remove-hook 'before-save-hook 'font-lock-flush))
+#+end_src
+
+** Setup
+#+begin_src emacs-lisp
+  (setq auto-save-idle 5)
+  (setq auto-save-silent t)
+  (auto-save-enable)
+#+end_src
+
+* Scheme (Not Used)
+#+begin_src emacs-lisp :tangle no
+  (use-package geiser
+    :ensure t
+    :config (progn
+              (setq geiser-active-implementations '(guile))
+              (setq geiser-mode-start-repl-p t)))
+#+end_src
+
+* Packages
+** Try
+可以通过try命令安装插件，但是只是临时的，下一次启动时，该插件就没有了，可以体验插件
+ #+begin_src emacs-lisp
+   (use-package try :ensure t)
+ #+end_src
+
+** Which-Key
+在按下键之后，可以提示后续可能的组合键以及相关的命令
+#+begin_src emacs-lisp
+  (use-package which-key
+    :ensure t
+    :config (which-key-mode))
+#+end_src
+
+** Undo Tree (Not used)
+#+begin_src emacs-lisp :tangle no
+  (use-package undo-tree
+    :ensure t
+    :init (global-undo-tree-mode))
+#+end_src
+
+** Beacon
+#+begin_src emacs-lisp
+  (use-package beacon
+    :ensure t
+    :config (beacon-mode 1))
+#+end_src
+
+** Hungry Delete
+#+begin_src emacs-lisp
+  (use-package hungry-delete
+    :ensure t
+    :config (global-hungry-delete-mode 1))
+#+end_src
+
+** Aggressive Indent
+#+begin_src emacs-lisp
+  (use-package aggressive-indent
+    :ensure t
+    :config (global-aggressive-indent-mode 1))
+#+end_src
+
+** Expand Region
+#+begin_src emacs-lisp
+  (use-package expand-region
+    :ensure t
+    :config (global-set-key (kbd "C-=") 'er/expand-region))
+#+end_src
+
+** Iedit
+#+begin_src emacs-lisp
+  (use-package iedit :ensure t)
+#+end_src
+
+** Company
+自动补全插件
+ #+begin_src emacs-lisp
+   (use-package company
+     :ensure t
+     :init (progn
+	     (add-hook 'after-init-hook 'global-company-mode)
+	     (setq company-show-numbers 't)
+	     (setq company-minimum-prefix-length 2)
+	     (setq company-dabbrev-downcase nil)))
+ #+end_src
+
+** Yasnippet
+#+begin_src emacs-lisp
+  (use-package yasnippet
+    :ensure t
+    :init (yas-global-mode 1))
+
+  (use-package yasnippet-snippets :ensure t)
+#+end_src
+
+** Helm (Not Used)
+已改用更轻巧的ivy，基本配置如下
+ #+begin_src emacs-lisp :tangle no
+   (use-package helm
+     :ensure t
+     :config (progn
+               (helm-mode 1)
+               (helm-autoresize-mode 1)
+               ;; it default is nil in new version, but it will throw error when nil
+               (setq helm-ff-keep-cached-candidates t)
+               (global-set-key (kbd "M-x") 'helm-M-x)
+               (global-set-key (kbd "C-x C-f") 'helm-find-files)
+               (global-set-key (kbd "C-x b") 'helm-mini)
+               (global-set-key (kbd "M-y") 'helm-show-kill-ring)))
+ #+end_src
+
+** Ido (Not Used)
+#+begin_src emacs-lisp :tangle no
+  (setq ido-enable-flex-matching t)
+  (setq ido-everywhere t)
+  (ido-mode 1)
+#+end_src
+
+** Winner-mode, Ace Window
+#+begin_src emacs-lisp
+  (winner-mode 1)
+
+  (use-package ace-window
+    :ensure t
+    :init (progn
+            (global-set-key [remap other-window] 'ace-window)
+            (custom-set-faces
+             '(aw-leading-char-face
+               ((t (:inherit ace-jump-face-background :height 3.0)))))))
+#+end_src
+
+** Swiper Counsel Ivy Avy
+#+begin_src emacs-lisp
+  (use-package ivy
+    :ensure t
+    :config (progn
+              (ivy-mode 1)
+              (setq ivy-use-virtual-buffers t
+                    ;; enable-recursive-minibuffers t
+                    ivy-count-format "%d/%d  "
+                    ;; ivy-virtual-abbreviate 'fullpath
+                    ;; ivy-magic-tilde nil
+                    ;; ivy-dynamic-exhibit-delay-ms 150
+                    ;; ivy-use-selectable-prompt t
+                    ivy-display-style 'fancy)))
+
+
+      ;; ivy and swiper as dependenices
+      (use-package counsel
+        :ensure t
+        :bind (("C-x C-f" . counsel-find-file)
+               ("M-y" . counsel-yank-pop)
+               :map ivy-minibuffer-map
+               ("M-y" . ivy-next-line)))
+
+      (use-package swiper
+        :ensure t
+        :bind (("C-s" . swiper)
+               ("C-r" . swiper)
+               ("C-c C-r" . ivy-resume)
+               ("M-x" . counsel-M-x))
+        :config (define-key read-expression-map (kbd "C-r") 'counsel-expression-history))
+
+      (use-package avy
+        :ensure t
+        :bind ("M-s" . avy-goto-char))
+#+end_src
+
+** Paredit
+#+begin_src emacs-lisp
+  (use-package paredit
+    :ensure t
+    :config (progn
+              (add-hook 'emacs-lisp-mode-hook 'enable-paredit-mode)
+              (add-hook 'lisp-mode-hook 'enable-paredit-mode)
+              (add-hook 'scheme-mode-hook 'enable-paredit-mode)))
+#+end_src
+
+* Others
+#+begin_src emacs-lisp
+  (column-number-mode t)
+
+  (show-paren-mode t)
+  (add-hook 'after-init-hook (lambda ()
+                               (set-face-foreground 'show-paren-match "#FF0")
+                               (set-face-background 'show-paren-match "#555")))
+
+  (setq make-backup-files nil)
+
+  (defalias 'list-buffers 'ibuffer)	; or ibuffer-other-window
+  (global-auto-revert-mode 1)
+  ;; (setq auto-revert-verbose nil)
+  ;; (global-set-key (kbd "<f5>") 'revert-buffer)
+
+  (setq save-interprogram-paste-before-kill t)
+
+  (setq-default indent-tabs-mode nil)
+
+  (delete-selection-mode 1)
+#+end_src
+
+* Custom
+#+begin_src emacs-lisp
+  (cond ((file-exists-p "~/.emacs.d/custom.org")
+         (org-babel-load-file "~/.emacs.d/custom.org"))
+        ((file-exists-p "~/.emacs.d/custom.el")
+         (load-file "~/.emacs.d/custom.el")))
+#+end_src
