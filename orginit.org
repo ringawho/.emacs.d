@@ -33,12 +33,16 @@
 
 ** Org Sticky Header
 #+begin_src emacs-lisp
-  (defun get-path (path-list)
+  (defun get-path-recursive (path-list)
     (if path-list
         (concat (car path-list)
                 (when (> (cl-list-length path-list) 1)
                   " => ")
-                (get-path (cdr path-list)))))
+                (get-path-recursive (cdr path-list)))))
+
+  (defun get-path (path-list)
+    (concat ">>>  "
+            (get-path-recursive path-list)))
 
   (defun ringawho-test ()
     (get-path (org-get-outline-path t)))
@@ -85,8 +89,8 @@
 
 ** Others
 #+begin_src emacs-lisp
+  (setq org-ellipsis " ↩")
   (add-hook 'org-mode-hook (lambda ()
-                             (setq org-ellipsis " ↩")
                              (setq org-clock-sound "~/.emacs.d/org-clock.mp3")
                              (toggle-truncate-lines)
                              (org-indent-mode)))
@@ -96,6 +100,8 @@
 #+begin_src emacs-lisp
   (setq-default cursor-type '(bar . 4))
   (setq blink-cursor-blinks 0)
+  (add-hook 'after-init-hook (lambda ()
+                               (set-cursor-color "#F66")))
 #+end_src
 
 * Indent (Not Used)
@@ -103,6 +109,16 @@
   (setq-default c-basic-offset 4)
   (setq-default indent-tabs-mode nil)
   (setq-default tab-width 4)
+#+end_src
+
+* Line And Column Number
+#+begin_src emacs-lisp
+  (column-number-mode t)
+
+  (set-face-background 'line-number "#303336")
+  (set-face-background 'line-number-current-line "#292C2F")
+
+  (add-hook 'prog-mode-hook #'display-line-numbers-mode)
 #+end_src
 
 * Scroll
@@ -216,7 +232,7 @@
 
 ** Setup
 #+begin_src emacs-lisp
-  (setq auto-save-idle 5)
+  (setq auto-save-idle 1)
   (setq auto-save-silent t)
   (auto-save-enable)
 #+end_src
@@ -231,6 +247,11 @@
 #+end_src
 
 * Packages
+** Diminish
+#+begin_src emacs-lisp
+  (use-package diminish :ensure t)
+#+end_src
+
 ** Try
 可以通过try命令安装插件，但是只是临时的，下一次启动时，该插件就没有了，可以体验插件
  #+begin_src emacs-lisp
@@ -242,6 +263,7 @@
 #+begin_src emacs-lisp
   (use-package which-key
     :ensure t
+    :diminish
     :config (which-key-mode))
 #+end_src
 
@@ -256,13 +278,17 @@
 #+begin_src emacs-lisp
   (use-package beacon
     :ensure t
-    :config (beacon-mode 1))
+    :diminish
+    :config (progn
+              (setq beacon-color "#660")
+              (beacon-mode 1)))
 #+end_src
 
 ** Hungry Delete
 #+begin_src emacs-lisp
   (use-package hungry-delete
     :ensure t
+    :diminish
     :config (global-hungry-delete-mode 1))
 #+end_src
 
@@ -270,6 +296,7 @@
 #+begin_src emacs-lisp
   (use-package aggressive-indent
     :ensure t
+    :diminish
     :config (global-aggressive-indent-mode 1))
 #+end_src
 
@@ -301,6 +328,7 @@
 #+begin_src emacs-lisp
   (use-package yasnippet
     :ensure t
+    :diminish yas-minor-mode
     :init (yas-global-mode 1))
 
   (use-package yasnippet-snippets :ensure t)
@@ -346,6 +374,7 @@
 #+begin_src emacs-lisp
   (use-package ivy
     :ensure t
+    :diminish
     :config (progn
               (ivy-mode 1)
               (setq ivy-use-virtual-buffers t
@@ -358,25 +387,25 @@
                     ivy-display-style 'fancy)))
 
 
-      ;; ivy and swiper as dependenices
-      (use-package counsel
-        :ensure t
-        :bind (("C-x C-f" . counsel-find-file)
-               ("M-y" . counsel-yank-pop)
-               :map ivy-minibuffer-map
-               ("M-y" . ivy-next-line)))
+  ;; ivy and swiper as dependenices
+  (use-package counsel
+    :ensure t
+    :bind (("C-x C-f" . counsel-find-file)
+           ("M-y" . counsel-yank-pop)
+           :map ivy-minibuffer-map
+           ("M-y" . ivy-next-line)))
 
-      (use-package swiper
-        :ensure t
-        :bind (("C-s" . swiper)
-               ("C-r" . swiper)
-               ("C-c C-r" . ivy-resume)
-               ("M-x" . counsel-M-x))
-        :config (define-key read-expression-map (kbd "C-r") 'counsel-expression-history))
+  (use-package swiper
+    :ensure t
+    :bind (("C-s" . swiper)
+           ("C-r" . swiper)
+           ("C-c C-r" . ivy-resume)
+           ("M-x" . counsel-M-x))
+    :config (define-key read-expression-map (kbd "C-r") 'counsel-expression-history))
 
-      (use-package avy
-        :ensure t
-        :bind ("M-s" . avy-goto-char))
+  (use-package avy
+    :ensure t
+    :bind ("M-s" . avy-goto-char))
 #+end_src
 
 ** Paredit
@@ -391,8 +420,6 @@
 
 * Others
 #+begin_src emacs-lisp
-  (column-number-mode t)
-
   (show-paren-mode t)
   (add-hook 'after-init-hook (lambda ()
                                (set-face-foreground 'show-paren-match "#FF0")
@@ -407,9 +434,16 @@
 
   (setq save-interprogram-paste-before-kill t)
 
+  (delete-selection-mode 1)
+  (defun newline-at-end-of-line ()
+    (interactive)
+    (move-end-of-line 1)
+    (newline-and-indent))
+  (global-set-key (kbd "S-<return>") 'newline-at-end-of-line)
+  ;; don't insert tab when indent
   (setq-default indent-tabs-mode nil)
 
-  (delete-selection-mode 1)
+  (setq ring-bell-function 'ignore)
 #+end_src
 
 * Custom
