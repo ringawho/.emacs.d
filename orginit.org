@@ -3,7 +3,6 @@
   (setq inhibit-startup-message t)
   (tool-bar-mode 0)
   (fset 'yes-or-no-p 'y-or-n-p)
-  (setq-default show-trailing-whitespace 't)
 #+end_src
 
 * Coding System
@@ -28,30 +27,20 @@
 #+begin_src emacs-lisp
   (use-package org-bullets
     :ensure t
-    :config (add-hook 'org-mode-hook (lambda  () (org-bullets-mode t))))
+    :hook (org-mode . org-bullets-mode))
 #+end_src
 
 ** Org Sticky Header
 #+begin_src emacs-lisp
-  (defun get-path-recursive (path-list)
-    (if path-list
-        (concat (car path-list)
-                (when (> (cl-list-length path-list) 1)
-                  " => ")
-                (get-path-recursive (cdr path-list)))))
-
-  (defun get-path (path-list)
+  (defun ringawho/sticky-header-content ()
     (concat ">>>  "
-            (get-path-recursive path-list)))
-
-  (defun ringawho-test ()
-    (get-path (org-get-outline-path t)))
+            (mapconcat 'identity (org-get-outline-path t) " => ")))
 
   (use-package org-sticky-header
     :ensure t
-    :config (add-hook 'org-mode-hook
-                      (lambda ()
-                        (fset 'org-sticky-header--fetch-stickyline (symbol-function 'ringawho-test))
+    :hook (org-mode . (lambda ()
+                        (fset 'org-sticky-header--fetch-stickyline
+                              #'ringawho/sticky-header-content)
                         (org-sticky-header-mode))))
 #+end_src
 
@@ -92,8 +81,16 @@
   (setq org-ellipsis " ↩")
   (add-hook 'org-mode-hook (lambda ()
                              (setq org-clock-sound "~/.emacs.d/org-clock.mp3")
-                             (toggle-truncate-lines)
+                             ;; (toggle-truncate-lines)
                              (org-indent-mode)))
+
+  (setq-default truncate-lines t)
+  (defun org-truncate-lines (f)
+    (when (string= "org-mode"
+                   (buffer-local-value 'major-mode
+                                       (window-buffer (frame-selected-window f))))
+      (setq-local truncate-lines nil)))
+  (add-hook 'window-buffer-change-functions #'org-truncate-lines)
 #+end_src
 
 * Cursor
@@ -104,11 +101,13 @@
                                (set-cursor-color "#F66")))
 #+end_src
 
-* Indent (Not Used)
-#+begin_src emacs-lisp :tangle no
+* Indent
+#+begin_src emacs-lisp
   (setq-default c-basic-offset 4)
+  ;; don't insert tab when indent
   (setq-default indent-tabs-mode nil)
   (setq-default tab-width 4)
+  (setq-default js-indent-level 2)
 #+end_src
 
 * Line And Column Number
@@ -237,25 +236,13 @@
   (auto-save-enable)
 #+end_src
 
-* Scheme (Not Used)
-#+begin_src emacs-lisp :tangle no
-  (use-package geiser
-    :ensure t
-    :config (progn
-              (setq geiser-active-implementations '(guile))
-              (setq geiser-mode-start-repl-p t)))
-#+end_src
-
 * Packages
-** Diminish
-#+begin_src emacs-lisp
-  (use-package diminish :ensure t)
-#+end_src
-
 ** Try
 可以通过try命令安装插件，但是只是临时的，下一次启动时，该插件就没有了，可以体验插件
  #+begin_src emacs-lisp
-   (use-package try :ensure t)
+   (use-package try
+     :ensure t
+     :defer t)
  #+end_src
 
 ** Which-Key
@@ -263,6 +250,7 @@
 #+begin_src emacs-lisp
   (use-package which-key
     :ensure t
+    :defer 3
     :diminish
     :config (which-key-mode))
 #+end_src
@@ -271,13 +259,14 @@
 #+begin_src emacs-lisp :tangle no
   (use-package undo-tree
     :ensure t
-    :init (global-undo-tree-mode))
+    :config (global-undo-tree-mode))
 #+end_src
 
 ** Beacon
 #+begin_src emacs-lisp
   (use-package beacon
     :ensure t
+    :defer 3
     :diminish
     :config (progn
               (setq beacon-color "#660")
@@ -288,6 +277,7 @@
 #+begin_src emacs-lisp
   (use-package hungry-delete
     :ensure t
+    :defer 3
     :diminish
     :config (global-hungry-delete-mode 1))
 #+end_src
@@ -296,20 +286,24 @@
 #+begin_src emacs-lisp
   (use-package aggressive-indent
     :ensure t
+    :defer 3
     :diminish
-    :config (global-aggressive-indent-mode 1))
+    :hook ((emacs-lisp-mode lisp-mode scheme-mode) . aggressive-indent-mode))
 #+end_src
 
 ** Expand Region
 #+begin_src emacs-lisp
   (use-package expand-region
     :ensure t
-    :config (global-set-key (kbd "C-=") 'er/expand-region))
+    :defer 3
+    :bind ("C-=" . er/expand-region))
 #+end_src
 
 ** Iedit
 #+begin_src emacs-lisp
-  (use-package iedit :ensure t)
+  (use-package iedit
+    :ensure t
+    :defer 3)
 #+end_src
 
 ** Company
@@ -317,21 +311,36 @@
  #+begin_src emacs-lisp
    (use-package company
      :ensure t
-     :init (progn
-	     (add-hook 'after-init-hook 'global-company-mode)
-	     (setq company-show-numbers 't)
-	     (setq company-minimum-prefix-length 2)
-	     (setq company-dabbrev-downcase nil)))
+     :hook (after-init . global-company-mode)
+     :custom ((company-show-numbers t)
+              (company-minimum-prefix-length 2)
+              (company-backends '(company-files
+                                  (company-dabbrev-code
+                                   company-gtags
+                                   company-etags
+                                   company-keywords
+                                   company-yasnippet
+                                   company-capf)
+                                  company-bbdb
+                                  company-semantic
+                                  company-cmake
+                                  company-clang
+                                  company-oddmuse
+                                  company-dabbrev))
+              (company-dabbrev-downcase nil)))
  #+end_src
 
 ** Yasnippet
 #+begin_src emacs-lisp
   (use-package yasnippet
     :ensure t
+    :defer 3
     :diminish yas-minor-mode
     :init (yas-global-mode 1))
 
-  (use-package yasnippet-snippets :ensure t)
+  (use-package yasnippet-snippets
+    :ensure t
+    :defer 3)
 #+end_src
 
 ** Helm (Not Used)
@@ -363,11 +372,10 @@
 
   (use-package ace-window
     :ensure t
-    :init (progn
-            (global-set-key [remap other-window] 'ace-window)
-            (custom-set-faces
-             '(aw-leading-char-face
-               ((t (:inherit ace-jump-face-background :height 3.0)))))))
+    :defer 3
+    :bind ([remap other-window] . ace-window)
+    :custom-face (aw-leading-char-face
+                  ((t (:inherit ace-jump-face-background :height 3.0)))))
 #+end_src
 
 ** Swiper Counsel Ivy Avy
@@ -375,16 +383,12 @@
   (use-package ivy
     :ensure t
     :diminish
-    :config (progn
-              (ivy-mode 1)
-              (setq ivy-use-virtual-buffers t
-                    ;; enable-recursive-minibuffers t
-                    ivy-count-format "%d/%d  "
-                    ;; ivy-virtual-abbreviate 'fullpath
-                    ;; ivy-magic-tilde nil
-                    ;; ivy-dynamic-exhibit-delay-ms 150
-                    ;; ivy-use-selectable-prompt t
-                    ivy-display-style 'fancy)))
+    :custom ((ivy-use-virtual-buffers t)
+             (ivy-virtual-abbreviate 'abbreviate)
+             (ivy-count-format "%d/%d  ")
+             (ivy-dynamic-exhibit-delay-ms 150)
+             (ivy-display-style 'fancy))
+    :config (ivy-mode 1))
 
 
   ;; ivy and swiper as dependenices
@@ -392,6 +396,7 @@
     :ensure t
     :bind (("C-x C-f" . counsel-find-file)
            ("M-y" . counsel-yank-pop)
+           ("M-x" . counsel-M-x)
            :map ivy-minibuffer-map
            ("M-y" . ivy-next-line)))
 
@@ -399,12 +404,12 @@
     :ensure t
     :bind (("C-s" . swiper)
            ("C-r" . swiper)
-           ("C-c C-r" . ivy-resume)
-           ("M-x" . counsel-M-x))
+           ("C-c C-r" . ivy-resume))
     :config (define-key read-expression-map (kbd "C-r") 'counsel-expression-history))
 
   (use-package avy
     :ensure t
+    :defer 3
     :bind ("M-s" . avy-goto-char))
 #+end_src
 
@@ -412,10 +417,34 @@
 #+begin_src emacs-lisp
   (use-package paredit
     :ensure t
+    :hook ((emacs-lisp-mode lisp-mode scheme-mode) . enable-paredit-mode))
+#+end_src
+
+* Scheme (Not Used)
+#+begin_src emacs-lisp :tangle no
+  (use-package geiser
+    :ensure t
     :config (progn
-              (add-hook 'emacs-lisp-mode-hook 'enable-paredit-mode)
-              (add-hook 'lisp-mode-hook 'enable-paredit-mode)
-              (add-hook 'scheme-mode-hook 'enable-paredit-mode)))
+              (setq geiser-active-implementations '(guile))
+              (setq geiser-mode-start-repl-p t)))
+#+end_src
+
+* Show Trailing Whitespace
+#+begin_src emacs-lisp
+  (setq-default show-trailing-whitespace t)
+  (defun not-show-whitespace-in-special-buffer (f)
+    (when (buffer-local-value 'buffer-read-only (window-buffer
+                                                 (frame-selected-window f)))
+      (setq show-trailing-whitespace nil)))
+  (add-hook 'window-buffer-change-functions #'not-show-whitespace-in-special-buffer)
+
+  ;; (rx-define special
+  ;;   (seq line-start (0+ " ") "*" (0+ not-newline) "*"))
+  ;; (defun not-show-whitespace-in-special-buffer (f)
+  ;;   (when (string-match (rx special) (buffer-name
+  ;;                                     (window-buffer
+  ;;                                      (frame-selected-window f))))
+  ;;     (setq show-trailing-whitespace nil)))
 #+end_src
 
 * Others
@@ -440,13 +469,13 @@
     (move-end-of-line 1)
     (newline-and-indent))
   (global-set-key (kbd "S-<return>") 'newline-at-end-of-line)
-  ;; don't insert tab when indent
-  (setq-default indent-tabs-mode nil)
 
   (setq ring-bell-function 'ignore)
+
+  (setq gc-cons-threshold (* 100 1024 1024))
 #+end_src
 
-* Custom
+* Load Custom
 #+begin_src emacs-lisp
   (cond ((file-exists-p "~/.emacs.d/custom.org")
          (org-babel-load-file "~/.emacs.d/custom.org"))

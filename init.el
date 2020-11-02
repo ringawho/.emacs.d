@@ -7,6 +7,8 @@
 
 (unless (package-installed-p 'use-package)
   (package-refresh-contents)
-  (package-install 'use-package))
+  (package-install 'use-package)
+  (package-install 'diminish)
+  (package-install 'bind-key))
 
 (org-babel-load-file (expand-file-name "~/.emacs.d/orginit.org"))
