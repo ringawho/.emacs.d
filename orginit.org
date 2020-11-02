@@ -76,14 +76,8 @@
           (org-display-inline-images)))))
 #+end_src
 
-** Others
+** Org Truncate lines
 #+begin_src emacs-lisp
-  (setq org-ellipsis " ↩")
-  (add-hook 'org-mode-hook (lambda ()
-                             (setq org-clock-sound "~/.emacs.d/org-clock.mp3")
-                             ;; (toggle-truncate-lines)
-                             (org-indent-mode)))
-
   (setq-default truncate-lines t)
   (defun org-truncate-lines (f)
     (when (string= "org-mode"
@@ -91,6 +85,25 @@
                                        (window-buffer (frame-selected-window f))))
       (setq-local truncate-lines nil)))
   (add-hook 'window-buffer-change-functions #'org-truncate-lines)
+#+end_src
+
+** Org TODO Keywords
+#+begin_src emacs-lisp
+  (setq org-todo-keywords '((sequence "TODO(t)" "|" "CANCEL(c)" "DONE(d)")))
+#+end_src
+
+** Org Agenda
+#+begin_src emacs-lisp
+  (global-set-key (kbd "C-c a") 'org-agenda)
+#+end_src
+
+** Others
+#+begin_src emacs-lisp
+  (setq org-ellipsis " ↩")
+  (add-hook 'org-mode-hook (lambda ()
+                             (setq org-clock-sound "~/.emacs.d/org-clock.mp3")
+                             ;; (toggle-truncate-lines)
+                             (org-indent-mode)))
 #+end_src
 
 * Cursor
@@ -432,19 +445,23 @@
 * Show Trailing Whitespace
 #+begin_src emacs-lisp
   (setq-default show-trailing-whitespace t)
+  (rx-define special
+    (seq line-start (0+ " ") "*" (0+ not-newline) "*"))
   (defun not-show-whitespace-in-special-buffer (f)
-    (when (buffer-local-value 'buffer-read-only (window-buffer
-                                                 (frame-selected-window f)))
-      (setq show-trailing-whitespace nil)))
+    (let ((b (window-buffer (frame-selected-window f))))
+      (when (or (buffer-local-value 'buffer-read-only b)
+                (string-match (rx special) (buffer-name b)))
+        (setq show-trailing-whitespace nil))))
   (add-hook 'window-buffer-change-functions #'not-show-whitespace-in-special-buffer)
 
-  ;; (rx-define special
-  ;;   (seq line-start (0+ " ") "*" (0+ not-newline) "*"))
-  ;; (defun not-show-whitespace-in-special-buffer (f)
-  ;;   (when (string-match (rx special) (buffer-name
-  ;;                                     (window-buffer
-  ;;                                      (frame-selected-window f))))
-  ;;     (setq show-trailing-whitespace nil)))
+
+#+end_src
+
+* Theme
+#+begin_src emacs-lisp
+  (use-package flatland-theme
+    :ensure t
+    :config (load-theme 'flatland t))
 #+end_src
 
 * Others
