@@ -1,6 +1,7 @@
 /auto-save-list
 /elpa
 /snippets
+/request
 custom.el
 custom.org
 orginit.el

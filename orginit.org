@@ -79,12 +79,12 @@
 ** Org Truncate lines
 #+begin_src emacs-lisp
   (setq-default truncate-lines t)
-  (defun org-truncate-lines (f)
+  (defun ringawho/org-truncate-lines (f)
     (when (string= "org-mode"
                    (buffer-local-value 'major-mode
                                        (window-buffer (frame-selected-window f))))
       (setq-local truncate-lines nil)))
-  (add-hook 'window-buffer-change-functions #'org-truncate-lines)
+  (add-hook 'window-buffer-change-functions #'ringawho/org-truncate-lines)
 #+end_src
 
 ** Org TODO Keywords
@@ -447,16 +447,91 @@
   (setq-default show-trailing-whitespace t)
   (rx-define special
     (seq line-start (0+ " ") "*" (0+ not-newline) "*"))
-  (defun not-show-whitespace-in-special-buffer (f)
+  (defun ringawho/not-show-whitespace-in-special-buffer (f)
     (let ((b (window-buffer (frame-selected-window f))))
       (when (or (buffer-local-value 'buffer-read-only b)
                 (string-match (rx special) (buffer-name b)))
         (setq show-trailing-whitespace nil))))
-  (add-hook 'window-buffer-change-functions #'not-show-whitespace-in-special-buffer)
+  (add-hook 'window-buffer-change-functions #'ringawho/not-show-whitespace-in-special-buffer)
 
 
 #+end_src
 
+* Run Code Online
+#+begin_src emacs-lisp
+  (use-package request
+    :ensure t)
+
+  ;; language langid websitepath
+  ;; major mode:
+  ;; ruby c c++ java perl python +shell+
+  (setq ringawho/online-lanuage
+        '(("ruby"         . (1  . "ruby"))
+          ("clojure"      . (2  . "clojure"))
+          ("php5.5"       . (3  . "php5.5"))
+          ("nodejs"       . (4  . "nodejs"))
+          ("scala"        . (5  . "scala"))
+          ("go"           . (6  . "go"))
+          ("c"            . (7  . "c"))
+          ("c++"          . (7  . "cpp"))
+          ("java1.7"      . (8  . "java1.7"))
+          ("c+"           . (10 . "csharp"))
+          ;; (shell        . (11 . shell))
+          ("objective-c"  . (12 . "objective-c"))
+          ("perl"         . (14 . "perl"))
+          ("php5.3"       . (15 . "php"))
+          ("php5.4"       . (16 . "php5.4"))
+          ("php5.6"       . (17 . "php5.6"))
+          ("php7"         . (18 . "php7"))
+          ("python2"      . (19 . "python"))
+          ("python"       . (20 . "python3"))
+          ("swift"        . (21 . "swift"))
+          ("f#"           . (22 . "fsharp"))
+          ;; Java 1.8
+          ("java"         . (23 . "java"))
+          ("nasm"         . (24 . "nasm"))
+          ("lua"          . (25 . "lua"))
+          ("erlang"       . (26 . "erlang"))
+          ("rust"         . (27 . "rust"))
+          ("r"            . (28 . "r"))
+          ("haskell"      . (29 . "haskell"))
+          ("d"            . (30 . "d"))
+          ("groovy"       . (31 . "groovy"))
+          ;; (lisp         . (32 . lisp))
+          ("ocaml"        . (33 . "ocaml"))
+          ("coffeescript" . (34 . "coffee"))
+          ("racket"       . (35 . "racket"))
+          ("nim"          . (36 . "nim"))
+          ("php7.4"       . (37 . "php7.4"))))
+
+  (defun run-code-online ()
+    (interactive)
+    (let ((online-info (assoc (substring
+                               (symbol-name (buffer-local-value
+                                             'major-mode
+                                             (current-buffer)))
+                               0 -5)
+                              ringawho/online-lanuage
+                              'string=))
+          (source-code (buffer-string)))
+      (request "https://runcode-api2-ng.dooccn.com/compile2"
+        :type "POST"
+        :data `(("language" . ,(cadr online-info))
+                ("code" . ,(base64-encode-string source-code))
+                ("stdin" . ""))
+        :headers '(("Referer" . ,(concat "https://www.dooccn.com/"
+                                         (cddr online-info)
+                                         "/")))
+        :parser 'json-read
+        :timeout 20
+        :success (cl-function
+                  (lambda (&key response &key data &allow-other-keys)
+                    (with-output-to-temp-buffer "*run-code-online*"
+                      (princ (format "Time: %ds\n\n" (string-to-number (alist-get 'time data))))
+                      (princ (if (string= (alist-get 'errors data) "")
+                                 (format "Output:\n%s\n" (alist-get 'output data))
+                               (format "Error:\n%s\n" (alist-get 'errors data))))))))))
+#+end_src
 * Theme
 #+begin_src emacs-lisp
   (use-package flatland-theme
@@ -481,11 +556,11 @@
   (setq save-interprogram-paste-before-kill t)
 
   (delete-selection-mode 1)
-  (defun newline-at-end-of-line ()
+  (defun ringawho/newline-at-end-of-line ()
     (interactive)
     (move-end-of-line 1)
     (newline-and-indent))
-  (global-set-key (kbd "S-<return>") 'newline-at-end-of-line)
+  (global-set-key (kbd "S-<return>") #'ringawho/newline-at-end-of-line)
 
   (setq ring-bell-function 'ignore)
 
@@ -499,3 +574,4 @@
         ((file-exists-p "~/.emacs.d/custom.el")
          (load-file "~/.emacs.d/custom.el")))
 #+end_src
+
