@@ -453,8 +453,6 @@
                 (string-match (rx special) (buffer-name b)))
         (setq show-trailing-whitespace nil))))
   (add-hook 'window-buffer-change-functions #'ringawho/not-show-whitespace-in-special-buffer)
-
-
 #+end_src
 
 * Run Code Online
@@ -504,6 +502,10 @@
           ("nim"          . (36 . "nim"))
           ("php7.4"       . (37 . "php7.4"))))
 
+  (defun run-code-online-input ()
+    (interactive)
+    (switch-to-buffer-other-window "*run-code-online-input*"))
+
   (defun run-code-online ()
     (interactive)
     (let ((online-info (assoc (substring
@@ -513,12 +515,16 @@
                                0 -5)
                               ringawho/online-lanuage
                               'string=))
-          (source-code (buffer-string)))
+          (stdin (if (get-buffer "*run-code-online-input*")
+                     (with-current-buffer "*run-code-online-input*"
+                       (buffer-string))
+                   ""))
+          (source-code (base64-encode-string (buffer-string))))
       (request "https://runcode-api2-ng.dooccn.com/compile2"
         :type "POST"
         :data `(("language" . ,(cadr online-info))
-                ("code" . ,(base64-encode-string source-code))
-                ("stdin" . ""))
+                ("code" . ,source-code)
+                ("stdin" . ,stdin))
         :headers '(("Referer" . ,(concat "https://www.dooccn.com/"
                                          (cddr online-info)
                                          "/")))
@@ -526,12 +532,13 @@
         :timeout 20
         :success (cl-function
                   (lambda (&key response &key data &allow-other-keys)
-                    (with-output-to-temp-buffer "*run-code-online*"
+                    (with-output-to-temp-buffer "*run-code-online-output*"
                       (princ (format "Time: %ds\n\n" (string-to-number (alist-get 'time data))))
                       (princ (if (string= (alist-get 'errors data) "")
                                  (format "Output:\n%s\n" (alist-get 'output data))
                                (format "Error:\n%s\n" (alist-get 'errors data))))))))))
 #+end_src
+
 * Theme
 #+begin_src emacs-lisp
   (use-package flatland-theme
