@@ -341,6 +341,13 @@
                                   company-oddmuse
                                   company-dabbrev))
               (company-dabbrev-downcase nil)))
+
+   (use-package company-box
+     :ensure t
+     :hook (company-mode . company-box-mode)
+     :config (progn
+               (set-face-attribute 'company-box-candidate nil :background "#222")
+               (set-face-attribute 'company-box-selection nil :background "#444")))
  #+end_src
 
 ** Yasnippet
