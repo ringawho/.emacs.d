@@ -8,4 +8,6 @@ orginit.el
 recentf
 *.elc
 
+projectile-bookmarks.eld
+
 org-clock.mp3

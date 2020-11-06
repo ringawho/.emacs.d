@@ -252,11 +252,11 @@
 * Packages
 ** Try
 可以通过try命令安装插件，但是只是临时的，下一次启动时，该插件就没有了，可以体验插件
- #+begin_src emacs-lisp
-   (use-package try
-     :ensure t
-     :defer t)
- #+end_src
+#+begin_src emacs-lisp
+  (use-package try
+    :ensure t
+    :defer t)
+#+end_src
 
 ** Which-Key
 在按下键之后，可以提示后续可能的组合键以及相关的命令
@@ -320,35 +320,34 @@
 #+end_src
 
 ** Company
-自动补全插件
- #+begin_src emacs-lisp
-   (use-package company
-     :ensure t
-     :hook (after-init . global-company-mode)
-     :custom ((company-show-numbers t)
-              (company-minimum-prefix-length 2)
-              (company-backends '(company-files
-                                  (company-dabbrev-code
-                                   company-gtags
-                                   company-etags
-                                   company-keywords
-                                   company-yasnippet
-                                   company-capf)
-                                  company-bbdb
-                                  company-semantic
-                                  company-cmake
-                                  company-clang
-                                  company-oddmuse
-                                  company-dabbrev))
-              (company-dabbrev-downcase nil)))
+#+begin_src emacs-lisp
+  (use-package company
+    :ensure t
+    :hook (after-init . global-company-mode)
+    :custom ((company-show-numbers t)
+             (company-minimum-prefix-length 2)
+             (company-backends '(company-files
+                                 (company-dabbrev-code
+                                  company-gtags
+                                  company-etags
+                                  company-keywords
+                                  company-yasnippet
+                                  company-capf)
+                                 company-bbdb
+                                 company-semantic
+                                 company-cmake
+                                 company-clang
+                                 company-oddmuse
+                                 company-dabbrev))
+             (company-dabbrev-downcase nil)))
 
-   (use-package company-box
-     :ensure t
-     :hook (company-mode . company-box-mode)
-     :config (progn
-               (set-face-attribute 'company-box-candidate nil :background "#222")
-               (set-face-attribute 'company-box-selection nil :background "#444")))
- #+end_src
+  (use-package company-box
+    :ensure t
+    :hook (company-mode . company-box-mode)
+    :config (progn
+              (set-face-attribute 'company-box-candidate nil :background "#222")
+              (set-face-attribute 'company-box-selection nil :background "#444")))
+#+end_src
 
 ** Yasnippet
 #+begin_src emacs-lisp
@@ -365,19 +364,19 @@
 
 ** Helm (Not Used)
 已改用更轻巧的ivy，基本配置如下
- #+begin_src emacs-lisp :tangle no
-   (use-package helm
-     :ensure t
-     :config (progn
-               (helm-mode 1)
-               (helm-autoresize-mode 1)
-               ;; it default is nil in new version, but it will throw error when nil
-               (setq helm-ff-keep-cached-candidates t)
-               (global-set-key (kbd "M-x") 'helm-M-x)
-               (global-set-key (kbd "C-x C-f") 'helm-find-files)
-               (global-set-key (kbd "C-x b") 'helm-mini)
-               (global-set-key (kbd "M-y") 'helm-show-kill-ring)))
- #+end_src
+#+begin_src emacs-lisp :tangle no
+  (use-package helm
+    :ensure t
+    :config (progn
+              (helm-mode 1)
+              (helm-autoresize-mode 1)
+              ;; it default is nil in new version, but it will throw error when nil
+              (setq helm-ff-keep-cached-candidates t)
+              (global-set-key (kbd "M-x") 'helm-M-x)
+              (global-set-key (kbd "C-x C-f") 'helm-find-files)
+              (global-set-key (kbd "C-x b") 'helm-mini)
+              (global-set-key (kbd "M-y") 'helm-show-kill-ring)))
+#+end_src
 
 ** Ido (Not Used)
 #+begin_src emacs-lisp :tangle no
@@ -423,8 +422,7 @@
   (use-package swiper
     :ensure t
     :bind (("C-s" . swiper)
-           ("C-r" . swiper)
-           ("C-c C-r" . ivy-resume))
+           ("C-r" . swiper))
     :config (define-key read-expression-map (kbd "C-r") 'counsel-expression-history))
 
   (use-package avy
@@ -438,6 +436,16 @@
   (use-package paredit
     :ensure t
     :hook ((emacs-lisp-mode lisp-mode scheme-mode) . enable-paredit-mode))
+#+end_src
+
+** Projectile
+#+begin_src emacs-lisp
+  (use-package projectile
+    :ensure t
+    :config (progn
+              (projectile-global-mode)
+              (define-key projectile-mode-map (kbd "C-c p") #'projectile-command-map)
+              (setq projectile-completion-system 'ivy)))
 #+end_src
 
 * Scheme (Not Used)
