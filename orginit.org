@@ -332,7 +332,8 @@
                                   company-etags
                                   company-keywords
                                   company-yasnippet
-                                  company-capf)
+                                  company-capf
+                                  :separate)
                                  company-bbdb
                                  company-semantic
                                  company-cmake
@@ -344,6 +345,7 @@
   (use-package company-box
     :ensure t
     :hook (company-mode . company-box-mode)
+    :diminish
     :config (progn
               (set-face-attribute 'company-box-candidate nil :background "#222")
               (set-face-attribute 'company-box-selection nil :background "#444")))
@@ -409,6 +411,9 @@
              (ivy-display-style 'fancy))
     :config (ivy-mode 1))
 
+  (use-package ivy-rich
+    :ensure t
+    :config (ivy-rich-mode 1))
 
   ;; ivy and swiper as dependenices
   (use-package counsel
@@ -446,6 +451,23 @@
               (projectile-global-mode)
               (define-key projectile-mode-map (kbd "C-c p") #'projectile-command-map)
               (setq projectile-completion-system 'ivy)))
+#+end_src
+
+** lsp-mode
+#+begin_src emacs-lisp
+  (use-package lsp-mode
+    :ensure t)
+
+  (setq lsp-java-server-install-dir "~/.emacs.d/java-lanugage-server")
+
+  (unless (file-exists-p lsp-java-server-install-dir)
+    (make-directory lsp-java-server-install-dir))
+
+  (use-package lsp-java
+    :ensure t
+    :hook (java-mode . lsp)
+    :custom ((lsp-completion-provider :none))
+    :bind-keymap ("C-c l" . lsp-command-map))
 #+end_src
 
 * Scheme (Not Used)
