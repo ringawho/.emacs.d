@@ -87,14 +87,24 @@
   (add-hook 'window-buffer-change-functions #'ringawho/org-truncate-lines)
 #+end_src
 
-** Org TODO Keywords
+** Org TODO
 #+begin_src emacs-lisp
-  (setq org-todo-keywords '((sequence "TODO(t)" "|" "CANCEL(c)" "DONE(d)")))
+  (setq org-todo-keywords
+        '((sequence "TODO(t)" "|" "CANCEL(c)" "DONE(d)")))
+  (setq org-todo-keyword-faces
+        '(("CANCEL" . (:foreground "#C93" :weight bold))))
+  (setq org-enforce-todo-dependencies t)
 #+end_src
 
 ** Org Agenda
 #+begin_src emacs-lisp
   (global-set-key (kbd "C-c a") 'org-agenda)
+#+end_src
+
+** Org Capture
+#+begin_src emacs-lisp
+  (global-set-key (kbd "C-c c") 'org-capture)
+  ;; (setq org-default-notes-file (concat org-directory "/notes.org"))
 #+end_src
 
 ** Others
@@ -104,6 +114,10 @@
                              (setq org-clock-sound "~/.emacs.d/org-clock.mp3")
                              ;; (toggle-truncate-lines)
                              (org-indent-mode)))
+
+  (setq org-refile-targets '((nil . (:maxlevel . 2))))
+  (setq org-refile-use-outline-path t)
+  (setq org-outline-path-complete-in-steps nil)
 #+end_src
 
 * Cursor
@@ -613,6 +627,8 @@
 
 * Load Custom
 #+begin_src emacs-lisp
+  (setq custom-file (expand-file-name "custom.el" user-emacs-directory))
+
   (cond ((file-exists-p "~/.emacs.d/custom.org")
          (org-babel-load-file "~/.emacs.d/custom.org"))
         ((file-exists-p "~/.emacs.d/custom.el")
