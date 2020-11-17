@@ -9,6 +9,9 @@ recentf
 *.elc
 
 projectile-bookmarks.eld
+projectile.cache
+
+bookmarks
 
 /.lsp-session-v1
 /java-lanugage-server

@@ -150,11 +150,11 @@
 * Scroll
 #+begin_src emacs-lisp
   (when (display-graphic-p)
-    (setq mouse-wheel-scroll-amount '(1 ((shift) . 1))
-	  mouse-wheel-progressive-speed nil))
+    (setq mouse-wheel-scroll-amount '(1 ((shift) . 5) ((control . text-scale)))
+      mouse-wheel-progressive-speed nil))
   (setq scroll-step 1
-	scroll-margin 0
-	scroll-conservatively 100000)
+    scroll-margin 0
+    scroll-conservatively 10000)
   (when (eq system-type 'windows-nt)  ;; The default scroll bar in windows is too wide
     (set-frame-parameter nil 'scroll-bar-width 13))
 #+end_src
@@ -261,6 +261,20 @@
   (setq auto-save-idle 1)
   (setq auto-save-silent t)
   (auto-save-enable)
+#+end_src
+
+* Ibuffer
+#+begin_src emacs-lisp
+  (defalias 'list-buffers 'ibuffer)	; or ibuffer-other-window
+
+  (use-package ibuffer-projectile
+    :ensure t
+    :defer t
+    :config (add-hook 'ibuffer-hook
+                      (lambda ()
+                        (ibuffer-projectile-set-filter-groups)
+                        (unless (eq ibuffer-sorting-mode 'alphabetic)
+                          (ibuffer-do-sort-by-alphabetic)))))
 #+end_src
 
 * Packages
@@ -470,7 +484,11 @@
 ** lsp-mode
 #+begin_src emacs-lisp
   (use-package lsp-mode
-    :ensure t)
+    :ensure t
+    :defer 3
+    :hook ((c-mode c++-mode) . lsp-deferred)
+    :custom ((lsp-diagnostics-provider :none)
+             (lsp-modeline-code-actions-enable nil)))
 
   (setq lsp-java-server-install-dir "~/.emacs.d/java-lanugage-server")
 
@@ -479,9 +497,17 @@
 
   (use-package lsp-java
     :ensure t
-    :hook (java-mode . lsp)
-    :custom ((lsp-completion-provider :none))
-    :bind-keymap ("C-c l" . lsp-command-map))
+    :defer 3
+    :hook (java-mode . lsp-deferred)
+    :bind-keymap ("C-c l" . lsp-command-map)
+    :custom ((lsp-completion-provider :none)))
+#+end_src
+
+** imenu-list
+#+begin_src emacs-lisp
+  (use-package imenu-list
+    :ensure t
+    :defer t)
 #+end_src
 
 * Scheme (Not Used)
@@ -606,7 +632,6 @@
 
   (setq make-backup-files nil)
 
-  (defalias 'list-buffers 'ibuffer)	; or ibuffer-other-window
   (global-auto-revert-mode 1)
   ;; (setq auto-revert-verbose nil)
   ;; (global-set-key (kbd "<f5>") 'revert-buffer)
@@ -623,6 +648,7 @@
   (setq ring-bell-function 'ignore)
 
   (setq gc-cons-threshold (* 100 1024 1024))
+  (setq read-process-output-max (* 1024 1024))
 #+end_src
 
 * Load Custom
