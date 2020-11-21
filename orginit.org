@@ -18,7 +18,7 @@
   (set-selection-coding-system
    (if (eq system-type 'windows-nt)
        'gbk
-     'urf-8))
+     'utf-8))
   (modify-coding-system-alist 'process "*" 'utf-8)
 #+end_src
 
