@@ -12,4 +12,11 @@
 (use-package diminish :ensure t)
 (use-package bind-key :ensure t)
 
-(org-babel-load-file (expand-file-name "~/.emacs.d/orginit.org"))
+(defun load-org-file (org-filename)
+  (let ((el-filename (concat (file-name-sans-extension org-filename) ".el")))
+    (if (and (file-exists-p el-filename)
+             (file-newer-than-file-p el-filename org-filename))
+        (load el-filename)
+      (org-babel-load-file org-filename))))
+
+(load-org-file "~/.emacs.d/orginit.org")

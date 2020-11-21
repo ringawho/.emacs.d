@@ -13,6 +13,7 @@ projectile.cache
 
 bookmarks
 
+.dap-breakpoints
 /.lsp-session-v1
 /java-lanugage-server
 /workspace
