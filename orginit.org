@@ -520,6 +520,15 @@
     :config (global-page-break-lines-mode))
 #+end_src
 
+** unicad
+Charset auto detector
+#+begin_src emacs-lisp
+  (use-package unicad
+    :ensure t
+    :diminish
+    :config (unicad-mode))
+#+end_src
+
 * Scheme (Not Used)
 #+begin_src emacs-lisp :tangle no
   (use-package geiser
