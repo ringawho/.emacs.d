@@ -783,6 +783,14 @@ Charset auto detector
     :defer t)
 #+end_src
 
+** Highlight indent guides
+#+begin_src emacs-lisp
+  (use-package highlight-indent-guides
+    :ensure t
+    :hook (prog-mode . highlight-indent-guides-mode)
+    :config (setq highlight-indent-guides-method 'character))
+#+end_src
+
 * Scheme (Not Used)
 #+begin_src emacs-lisp :tangle no
   (use-package geiser
