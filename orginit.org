@@ -372,7 +372,7 @@
 
 * Cursor
 #+begin_src emacs-lisp
-  (setq-default cursor-type '(bar . 4))
+  ;; (setq-default cursor-type '(bar . 4))
   (setq blink-cursor-blinks 0)
   (add-hook 'after-init-hook (lambda ()
                                (set-cursor-color "#F66")))
@@ -528,7 +528,6 @@
 
 * Packages
 ** Try
-可以通过try命令安装插件，但是只是临时的，下一次启动时，该插件就没有了，可以体验插件
 #+begin_src emacs-lisp
   (use-package try
     :ensure t
@@ -536,7 +535,6 @@
 #+end_src
 
 ** Which-Key
-在按下键之后，可以提示后续可能的组合键以及相关的命令
 #+begin_src emacs-lisp
   (use-package which-key
     :ensure t
@@ -642,7 +640,7 @@
 #+end_src
 
 ** Helm (Not Used)
-已改用更轻巧的ivy，基本配置如下
+Now use ivy
 #+begin_src emacs-lisp :tangle no
   (use-package helm
     :ensure t
@@ -787,6 +785,7 @@ Charset auto detector
 #+begin_src emacs-lisp
   (use-package highlight-indent-guides
     :ensure t
+    :diminish
     :hook (prog-mode . highlight-indent-guides-mode)
     :config (setq highlight-indent-guides-method 'character))
 #+end_src
