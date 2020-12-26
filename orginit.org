@@ -342,7 +342,7 @@
 ** Org TODO
 #+begin_src emacs-lisp
   (setq org-todo-keywords
-        '((sequence "TODO(t)" "|" "CANCEL(c)" "DONE(d)")))
+        '((sequence "TODO(t)" "WAITING(w)" "|" "CANCEL(c)" "DONE(d)")))
   (setq org-todo-keyword-faces
         '(("CANCEL" . (:foreground "#C93" :weight bold))))
   (setq org-enforce-todo-dependencies t)
@@ -632,7 +632,7 @@
     :ensure t
     :defer 3
     :diminish yas-minor-mode
-    :init (yas-global-mode 1))
+    :config (yas-global-mode 1))
 
   (use-package yasnippet-snippets
     :ensure t
