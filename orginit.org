@@ -86,13 +86,13 @@
   (defvar iscroll-preserve-screen-position
     scroll-preserve-screen-position
     "Whether to preserve screen position when scrolling.
-    I want to control this for iscroll separately, don’t ask why.")
+  I want to control this for iscroll separately, don’t ask why.")
 
   (defun iscroll-up (&optional arg)
     "Scroll up ARG lines.
-    Normally just calls `scroll-up'. But if the top of the window is
-    an image, scroll inside the image. Return the number of logical
-    lines scrolled."
+  Normally just calls `scroll-up'. But if the top of the window is
+  an image, scroll inside the image. Return the number of logical
+  lines scrolled."
     (interactive "p")
     (let ((arg (or arg 1))
           (display-lines-scrolled 0)
@@ -161,10 +161,10 @@
 
   (defun iscroll-down (&optional arg)
     "Scroll down ARG lines.
-    Normally just calls `scroll-down'. But if the top of the window is
-    an image, scroll inside the image. Return the number of logical
-    lines scrolled. If PRESERVE-SCREEN-POS non-nil, try to preserve
-    screen position."
+  Normally just calls `scroll-down'. But if the top of the window is
+  an image, scroll inside the image. Return the number of logical
+  lines scrolled. If PRESERVE-SCREEN-POS non-nil, try to preserve
+  screen position."
     (interactive "p")
     (let ((arg (or arg 1))
           (display-lines-scrolled 0)
@@ -226,9 +226,19 @@
   (defvar iscroll--goal-column nil
     "Goal column when scrolling.")
 
+  (defun iscroll--current-column ()
+    "Return the current column of point in current screen line.
+  ‘current-column’ counts columns from logical line beginning, this
+  function counts from visual line beginning."
+    (save-excursion
+      (let ((col (current-column)))
+        ;; Go to visual line beginning.
+        (vertical-motion 0)
+        (- col (current-column)))))
+
   (defun iscroll-forward-line (&optional arg)
     "Smooth `forward-line'.
-    ARG is the number of lines to move."
+  ARG is the number of lines to move."
     (interactive "p")
     (let* ((arg (or arg 1))
            (abs-arg (abs arg))
@@ -244,10 +254,7 @@
            ;; inherited from previous calls to this command, or
            ;; calculated by visual column.
            (goal-column (if (or first-command-p (not iscroll--goal-column))
-                            (let ((old-point (point)))
-                              (vertical-motion 0)
-                              (setq iscroll--goal-column
-                                    (- old-point (point))))
+                            (setq iscroll--goal-column (iscroll--current-column))
                           (or iscroll--goal-column 0)))
            ;; We don't want to preserve screen position when moving point.
            (iscroll-preserve-screen-position nil)
@@ -256,8 +263,12 @@
       ;; first and check after, this should be faster than check first
       ;; and move after.
       (while (> abs-arg 0)
-        ;; Move point.
-        (when (not (eq (vertical-motion (cons goal-column step)) step))
+        ;; Move point. `move-to-column' counts columns from logical line
+        ;; beginnings and `vertical-motion' counts columns from visual
+        ;; beginnings. So `vertical-motion' works with line-wrapping but
+        ;; `move-to-column' does not.
+        (when (not (eq (vertical-motion (cons iscroll--goal-column step))
+                       step))
           ;; If we hit beginning or end of buffer, stop.
           (setq hit-boundary t
                 abs-arg 0))
@@ -287,13 +298,13 @@
 
   (defun iscroll-next-line (&optional arg _)
     "Smooth `next-line'.
-    ARG is the number of lines to move."
+  ARG is the number of lines to move."
     (interactive "p")
     (iscroll-forward-line arg))
 
   (defun iscroll-previous-line (&optional arg _)
     "Smooth `previous-line'.
-    ARG is the number of lines to move."
+  ARG is the number of lines to move."
     (interactive "p")
     (iscroll-forward-line (- (or arg 1))))
 
@@ -715,7 +726,8 @@ Now use ivy
 #+begin_src emacs-lisp
   (use-package paredit
     :ensure t
-    :hook ((emacs-lisp-mode lisp-mode scheme-mode) . enable-paredit-mode))
+    :hook ((emacs-lisp-mode lisp-mode scheme-mode) . enable-paredit-mode)
+    :config (define-key paredit-mode-map (kbd "C-j") nil))
 #+end_src
 
 ** Projectile
