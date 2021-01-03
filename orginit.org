@@ -355,7 +355,7 @@
   (setq org-todo-keywords
         '((sequence "TODO(t)" "WAITING(w)" "|" "CANCEL(c)" "DONE(d)")))
   (setq org-todo-keyword-faces
-        '(("CANCEL" . (:foreground "#C93" :weight bold))))
+        '(("CANCEL" . (:foreground "#8B6" :weight bold))))
   (setq org-enforce-todo-dependencies t)
 #+end_src
 
@@ -738,6 +738,15 @@ Now use ivy
               (projectile-global-mode)
               (define-key projectile-mode-map (kbd "C-c p") #'projectile-command-map)
               (setq projectile-completion-system 'ivy)))
+#+end_src
+
+** Ibuffer-projectile
+#+begin_src emacs-lisp
+  (add-hook 'ibuffer-hook
+            (lambda ()
+              (ibuffer-projectile-set-filter-groups)
+              (unless (eq ibuffer-sorting-mode 'alphabetic)
+                (ibuffer-do-sort-by-alphabetic))))
 #+end_src
 
 ** lsp-mode
