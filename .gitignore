@@ -2,6 +2,7 @@
 /elpa
 /snippets
 /request
+/eshell
 custom.el
 custom.org
 orginit.el

@@ -811,6 +811,14 @@ Charset auto detector
     :config (setq highlight-indent-guides-method 'character))
 #+end_src
 
+** Emmet
+#+begin_src emacs-lisp
+  (use-package emmet-mode
+    :ensure t
+    :defer t
+    :hook (js-mode . emmet-mode))
+#+end_src
+
 * Scheme (Not Used)
 #+begin_src emacs-lisp :tangle no
   (use-package geiser
