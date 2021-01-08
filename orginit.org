@@ -798,8 +798,8 @@ Charset auto detector
     :config (unicad-mode))
 #+end_src
 
-** Auctex
-#+begin_src emacs-lisp
+** Auctex (Not Used)
+#+begin_src emacs-lisp :tangle no
   (use-package auctex
     :ensure t
     :defer t)
