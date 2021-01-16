@@ -828,7 +828,8 @@ Charset auto detector
 ** Magit
 #+begin_src emacs-lisp
   (use-package magit
-    :ensure t)
+    :ensure t
+    :defer t)
 #+end_src
 
 * Scheme (Not Used)
