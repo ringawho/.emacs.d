@@ -723,6 +723,9 @@ Now use ivy
     :ensure t
     :defer 3
     :bind ("M-s" . avy-goto-char))
+
+  (use-package ivy-avy
+    :ensure t)
 #+end_src
 
 ** Paredit

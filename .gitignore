@@ -4,6 +4,7 @@
 /request
 /eshell
 /all-the-icons-fonts
+/server
 custom.el
 custom.org
 orginit.el
