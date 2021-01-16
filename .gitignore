@@ -5,6 +5,7 @@
 /eshell
 /all-the-icons-fonts
 /server
+/transient
 custom.el
 custom.org
 orginit.el
