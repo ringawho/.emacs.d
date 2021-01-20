@@ -339,8 +339,8 @@
   (diminish 'iscroll-mode)
 #+end_src
 
-** Org Truncate lines
-#+begin_src emacs-lisp
+** Org Truncate lines (Not Used)
+#+begin_src emacs-lisp :tangle no
   (setq-default truncate-lines t)
   (defun ringawho/org-truncate-lines (f)
     (when (string= "org-mode"
@@ -348,6 +348,13 @@
                                        (window-buffer (frame-selected-window f))))
       (setq-local truncate-lines nil)))
   (add-hook 'window-buffer-change-functions #'ringawho/org-truncate-lines)
+#+end_src
+
+** Olivetti
+#+begin_src emacs-lisp
+  (use-package olivetti
+    :ensure t
+    :hook (org-mode . olivetti-mode))
 #+end_src
 
 ** Org TODO
@@ -947,6 +954,7 @@ Charset auto detector
 
 * Others
 #+begin_src emacs-lisp
+  (setq-default truncate-lines t)
   (show-paren-mode t)
   ;; (add-hook 'after-init-hook (lambda ()
   ;;                              (set-face-foreground 'show-paren-match "#FF0")
