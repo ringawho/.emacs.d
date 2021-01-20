@@ -333,8 +333,8 @@
       (local-set-key [remap next-line] nil)
       (local-set-key [remap previous-line] nil)))
 #+end_src
-*** Turn on org scroll mode
-#+begin_src emacs-lisp
+*** Turn on org scroll mode (Not Used)
+#+begin_src emacs-lisp :tangle no
   (add-hook 'org-mode-hook 'iscroll-mode)
   (diminish 'iscroll-mode)
 #+end_src
