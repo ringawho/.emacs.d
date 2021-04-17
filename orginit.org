@@ -17,14 +17,14 @@
   ;; font setup
   (let ((frame-font (ringawho/get-config :frame-font))
         (font-size (ringawho/get-config :font-size))
+        (frame-font-spec (font-spec))
         (chinese-font (ringawho/get-config :chinese-font)))
-    (when frame-font
-      (condition-case nil
-          (set-frame-font (font-spec :family frame-font))
-        (error (message (format "Your Computer don't have '%s' font!"
-                                frame-font)))))
-    (when font-size
-      (set-frame-font (font-spec :size font-size)))
+    (when frame-font (font-put frame-font-spec :family frame-font))
+    (when font-size (font-put frame-font-spec :size font-size))
+    (condition-case nil
+        (set-frame-font frame-font-spec)
+      (error (message (format "Your Computer don't have '%s' font!"
+                              frame-font))))
     (when chinese-font
       (condition-case nil
           (dolist (charset '(kana han symbol cjk-misc bopomofo))
@@ -676,11 +676,14 @@
     ;; :config (progn
     ;;           (set-face-attribute 'company-box-candidate nil :background "#222")
     ;;           (set-face-attribute 'company-box-selection nil :background "#444"))
-    :config (add-to-list 'company-box-frame-parameters
-                         ;; "-outline-Fira Code Retina-normal-normal-normal-mono-17-*-*-*-c-*-iso8859-1"
-                         `(font . ,(font-xlfd-name
-                                    (font-spec :family
-                                               (ringawho/get-config :frame-font))))))
+    :config (let ((frame-font (ringawho/get-config :frame-font))
+                  (font-size (ringawho/get-config :font-size))
+                  (box-font-spec (font-spec)))
+              (when frame-font (font-put box-font-spec :family frame-font))
+              (when font-size (font-put box-font-spec :size font-size))
+              (add-to-list 'company-box-frame-parameters
+                           ;; "-outline-Fira Code Retina-normal-normal-normal-mono-17-*-*-*-c-*-iso8859-1"
+                           `(font . ,(font-xlfd-name box-font-spec)))))
 #+end_src
 
 ** Yasnippet
