@@ -1,9 +1,37 @@
+* Early custom
+#+begin_src emacs-lisp
+  (defun ringawho/get-config (key)
+    (when (boundp 'ringawho/config)
+      (plist-get ringawho/config key)))
+
+  (load-org-file "~/.emacs.d/custom-before.org")
+#+end_src
+
 * Interface Tweaks
 #+begin_src emacs-lisp
   (setq inhibit-startup-message t)
   (tool-bar-mode 0)
   (fset 'yes-or-no-p 'y-or-n-p)
   (set-frame-parameter nil 'left-fringe 0)
+
+  ;; font setup
+  (let ((frame-font (ringawho/get-config :frame-font))
+        (font-size (ringawho/get-config :font-size))
+        (chinese-font (ringawho/get-config :chinese-font)))
+    (when frame-font
+      (condition-case nil
+          (set-frame-font (font-spec :family frame-font))
+        (error (message (format "Your Computer don't have '%s' font!"
+                                frame-font)))))
+    (when font-size
+      (set-frame-font (font-spec :size font-size)))
+    (when chinese-font
+      (condition-case nil
+          (dolist (charset '(kana han symbol cjk-misc bopomofo))
+            (set-fontset-font (frame-parameter nil 'font)
+                              charset (font-spec :family chinese-font)))
+        (error (message (format "Your Computer don't have '%s' Font"
+                                chinese-font))))))
 #+end_src
 
 * Coding System
@@ -376,6 +404,14 @@
   (global-set-key (kbd "C-c c") 'org-capture)
 #+end_src
 
+** Org table font
+#+begin_src emacs-lisp
+  (use-package org-faces
+    :config (when (display-graphic-p)
+              (when-let ((table-font (ringawho/get-config :org-table-font)))
+                (set-face-attribute 'org-table nil :family table-font))))
+#+end_src
+
 ** Others
 #+begin_src emacs-lisp
   (setq org-ellipsis " ↩")
@@ -637,11 +673,14 @@
   (use-package company-box
     :ensure t
     :hook (company-mode . company-box-mode)
-    :diminish
     ;; :config (progn
     ;;           (set-face-attribute 'company-box-candidate nil :background "#222")
     ;;           (set-face-attribute 'company-box-selection nil :background "#444"))
-    )
+    :config (add-to-list 'company-box-frame-parameters
+                         ;; "-outline-Fira Code Retina-normal-normal-normal-mono-17-*-*-*-c-*-iso8859-1"
+                         `(font . ,(font-xlfd-name
+                                    (font-spec :family
+                                               (ringawho/get-config :frame-font))))))
 #+end_src
 
 ** Yasnippet

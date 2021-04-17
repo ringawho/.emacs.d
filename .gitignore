@@ -6,6 +6,8 @@
 /all-the-icons-fonts
 /server
 /transient
+custom-before.el
+custom-before.org
 custom.el
 custom.org
 orginit.el
