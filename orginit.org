@@ -21,8 +21,7 @@
   (tool-bar-mode 0)
   (fset 'yes-or-no-p 'y-or-n-p)
   (set-frame-parameter nil 'left-fringe 0)
-
-  ;; font setup
+  (set-frame-parameter nil 'alpha '(100 . 90))
 #+end_src
 
 ** font
@@ -51,6 +50,19 @@
   (use-package zenburn-theme
     :ensure t
     :config (load-theme 'zenburn t))
+
+  (defun ringawho/load-spacemacs-theme ()
+    (interactive)
+    (setq spacemacs-theme-org-height nil)
+    (dolist (theme custom-enabled-themes)
+      (disable-theme theme))
+    (load-theme 'spacemacs-light t)
+    (use-package org-faces
+      :config (when (display-graphic-p)
+                (set-face-attribute 'org-table nil :family "Sarasa Mono SC")))
+    (dolist (character '(?\x25C9 ?\x25CB ?\x2738 ?\x273F))
+      (set-fontset-font nil character "DejaVu Sans"))
+    (set-cursor-color "#F66"))
 #+end_src
 
 ** Mode line
@@ -524,6 +536,13 @@ It will install fonts, but on Windows, it just download it. You should be instal
     (set-frame-parameter nil 'scroll-bar-width 13))
 #+end_src
 
+* Display emacs init time
+#+begin_src emacs-lisp
+  (add-hook 'after-init-hook (lambda ()
+                               (run-at-time 1 nil (lambda ()
+                                                    (message (emacs-init-time))))))
+#+end_src
+
 * Auto Save
 [[https://github.com/manateelazycat/auto-save][Auto Save Repositories]]
 ** Source Code
@@ -626,20 +645,6 @@ It will install fonts, but on Windows, it just download it. You should be instal
   (setq auto-save-idle 1)
   (setq auto-save-silent t)
   (auto-save-enable)
-#+end_src
-
-* Ibuffer
-#+begin_src emacs-lisp
-  (defalias 'list-buffers 'ibuffer)	; or ibuffer-other-window
-
-  (use-package ibuffer-projectile
-    :ensure t
-    :defer t
-    :config (add-hook 'ibuffer-hook
-                      (lambda ()
-                        (ibuffer-projectile-set-filter-groups)
-                        (unless (eq ibuffer-sorting-mode 'alphabetic)
-                          (ibuffer-do-sort-by-alphabetic)))))
 #+end_src
 
 * Packages
@@ -953,6 +958,38 @@ Charset auto detector
            ([remap describe-command] . helpful-command)
            ([remap describe-variable] . counsel-describe-variable)
            ([remap describe-key] . helpful-key)))
+#+end_src
+
+* Build-In Packages Setup
+** Ibuffer
+#+begin_src emacs-lisp
+  (defalias 'list-buffers 'ibuffer)	; or ibuffer-other-window
+
+  (use-package ibuffer-projectile
+    :ensure t
+    :defer t
+    :config (add-hook 'ibuffer-hook
+                      (lambda ()
+                        (ibuffer-projectile-set-filter-groups)
+                        (unless (eq ibuffer-sorting-mode 'alphabetic)
+                          (ibuffer-do-sort-by-alphabetic)))))
+#+end_src
+** recentf
+#+begin_src emacs-lisp
+  (use-package recentf
+    :config (progn
+              (add-to-list 'recentf-exclude "loaddefs.el")
+              (add-to-list 'recentf-exclude ".*autoloads.el")
+              (add-to-list 'recentf-exclude "bookmarks")))
+#+end_src
+** dired
+#+begin_src emacs-lisp
+  (put 'dired-find-alternate-file 'disabled nil)
+#+end_src
+
+** JSX
+#+begin_src emacs-lisp
+  (setq js-jsx-syntax t)
 #+end_src
 
 * Scheme (Not Used)
