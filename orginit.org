@@ -4,7 +4,7 @@
     (when (boundp 'ringawho/config)
       (plist-get ringawho/config key)))
 
-  (load-org-file "~/.emacs.d/custom-before.org")
+  (load-custom-file "~/.emacs.d/custom-before.org")
 #+end_src
 
 * OS
@@ -23,6 +23,10 @@
   (set-frame-parameter nil 'left-fringe 0)
 
   ;; font setup
+#+end_src
+
+** font
+#+begin_src emacs-lisp
   (let ((frame-font (ringawho/get-config :frame-font))
         (font-size (ringawho/get-config :font-size))
         (frame-font-spec (font-spec))
@@ -40,6 +44,32 @@
                               charset (font-spec :family chinese-font)))
         (error (message (format "Your Computer don't have '%s' Font"
                                 chinese-font))))))
+#+end_src
+
+** Theme
+#+begin_src emacs-lisp
+  (use-package zenburn-theme
+    :ensure t
+    :config (load-theme 'zenburn t))
+#+end_src
+
+** Mode line
+Install ~all-the-icons~ by ~M-x all-the-icons-install-fonts~
+It will install fonts, but on Windows, it just download it. You should be installed manually.
+
+#+begin_src emacs-lisp :tangle no
+  (use-package mini-modeline
+    :ensure t
+    :config (mini-modeline-mode 1))
+#+end_src
+
+#+begin_src emacs-lisp
+  (use-package all-the-icons
+    :ensure t)
+
+  (use-package doom-modeline
+    :ensure t
+    :config (doom-modeline-mode 1))
 #+end_src
 
 * Coding System
@@ -913,6 +943,18 @@ Charset auto detector
     :defer t)
 #+end_src
 
+** Helpful
+#+begin_src emacs-lisp
+  (use-package helpful
+    :ensure t
+    :custom ((counsel-describe-function-function #'helpful-callable)
+             (setq counsel-describe-variable-function #'helpful-variable))
+    :bind (([remap describe-function] . counsel-describe-function)
+           ([remap describe-command] . helpful-command)
+           ([remap describe-variable] . counsel-describe-variable)
+           ([remap describe-key] . helpful-key)))
+#+end_src
+
 * Scheme (Not Used)
 #+begin_src emacs-lisp :tangle no
   (use-package geiser
@@ -1019,13 +1061,6 @@ Charset auto detector
                                (format "Error:\n%s\n" (alist-get 'errors data))))))))))
 #+end_src
 
-* Theme
-#+begin_src emacs-lisp
-  (use-package zenburn-theme
-    :ensure t
-    :config (load-theme 'zenburn t))
-#+end_src
-
 * Others
 #+begin_src emacs-lisp
   (setq-default truncate-lines t)
@@ -1063,9 +1098,6 @@ Charset auto detector
 #+begin_src emacs-lisp
   (setq custom-file (expand-file-name "custom.el" user-emacs-directory))
 
-  (cond ((file-exists-p "~/.emacs.d/custom.org")
-         (load-org-file "~/.emacs.d/custom.org"))
-        ((file-exists-p "~/.emacs.d/custom.el")
-         (load-file "~/.emacs.d/custom.el")))
+  (load-custom-file "~/.emacs.d/custom.org")
 #+end_src
 
