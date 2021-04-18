@@ -84,6 +84,22 @@ It will install fonts, but on Windows, it just download it. You should be instal
     :config (doom-modeline-mode 1))
 #+end_src
 
+** Line And Column Number
+#+begin_src emacs-lisp
+  (column-number-mode t)
+
+  ;; (set-face-background 'line-number "#303336")
+  ;; (set-face-background 'line-number-current-line "#292C2F")
+  (add-hook 'prog-mode-hook #'display-line-numbers-mode)
+#+end_src
+
+** Display emacs init time
+#+begin_src emacs-lisp
+  (add-hook 'after-init-hook (lambda ()
+                               (run-at-time 1 nil (lambda ()
+                                                    (message (emacs-init-time))))))
+#+end_src
+
 * Coding System
 #+begin_src emacs-lisp
   (prefer-coding-system 'utf-8)
@@ -515,15 +531,6 @@ It will install fonts, but on Windows, it just download it. You should be instal
   (setq-default js-indent-level 2)
 #+end_src
 
-* Line And Column Number
-#+begin_src emacs-lisp
-  (column-number-mode t)
-
-  ;; (set-face-background 'line-number "#303336")
-  ;; (set-face-background 'line-number-current-line "#292C2F")
-  (add-hook 'prog-mode-hook #'display-line-numbers-mode)
-#+end_src
-
 * Scroll
 #+begin_src emacs-lisp
   (when (display-graphic-p)
@@ -534,13 +541,6 @@ It will install fonts, but on Windows, it just download it. You should be instal
         scroll-conservatively 10000)
   (when (eq system-type 'windows-nt)  ;; The default scroll bar in windows is too wide
     (set-frame-parameter nil 'scroll-bar-width 13))
-#+end_src
-
-* Display emacs init time
-#+begin_src emacs-lisp
-  (add-hook 'after-init-hook (lambda ()
-                               (run-at-time 1 nil (lambda ()
-                                                    (message (emacs-init-time))))))
 #+end_src
 
 * Auto Save
@@ -958,6 +958,14 @@ Charset auto detector
            ([remap describe-command] . helpful-command)
            ([remap describe-variable] . counsel-describe-variable)
            ([remap describe-key] . helpful-key)))
+#+end_src
+
+** Path
+#+begin_src emacs-lisp
+  (when *is-mac*
+    (use-package exec-path-from-shell
+      :ensure t
+      :config (exec-path-from-shell-initialize)))
 #+end_src
 
 * Build-In Packages Setup
