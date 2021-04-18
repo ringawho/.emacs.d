@@ -7,6 +7,14 @@
   (load-org-file "~/.emacs.d/custom-before.org")
 #+end_src
 
+* OS
+#+begin_src emacs-lisp
+  (defconst *is-mac* (eq system-type 'darwin))
+  (defconst *is-linux* (eq system-type 'gnu/linux))
+  (defconst *is-windows* (or (eq system-type 'ms-dos)
+                             (eq system-type 'windows-nt)))
+#+end_src
+
 * Interface Tweaks
 #+begin_src emacs-lisp
   (setq inhibit-startup-message t)
@@ -49,6 +57,30 @@
        'gbk
      'utf-8))
   (modify-coding-system-alist 'process "*" 'utf-8)
+
+  (when *is-windows*
+    (setq process-coding-system-alist
+          '(("*" utf-8 . utf-8)
+            ("[pP][lL][iI][nN][kK]" . #1=(undecided-dos . undecided-dos))
+            ("[cC][mM][dD][pP][rR][oO][xX][yY]" gbk . utf-8))))
+#+end_src
+
+* Key
+#+begin_src emacs-lisp
+  (global-set-key (kbd "C-x k") 'kill-current-buffer)
+
+  (when *is-mac*
+    (setq mac-command-modifier 'meta)
+    (setq mac-option-modifier 'none)
+
+    (global-set-key (kbd "M-h") 'ns-do-hide-emacs)
+    (use-package org
+      :config (define-key org-mode-map (kbd "M-h") nil))
+
+    (setq mouse-wheel-tilt-scroll t)
+    (setq mouse-wheel-flip-direction t)
+    (global-set-key (kbd "<end>") 'move-end-of-line)
+    (global-set-key (kbd "<home>") 'move-beginning-of-line))
 #+end_src
 
 * Org Mode Setup
