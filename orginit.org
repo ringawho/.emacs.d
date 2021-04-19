@@ -960,12 +960,24 @@ Charset auto detector
            ([remap describe-key] . helpful-key)))
 #+end_src
 
-** Path
+** Mac Path
 #+begin_src emacs-lisp
   (when *is-mac*
     (use-package exec-path-from-shell
       :ensure t
       :config (exec-path-from-shell-initialize)))
+#+end_src
+
+** Nswbuff
+#+begin_src emacs-lisp
+  (use-package nswbuff
+    :ensure t
+    :bind (("M-`" . nswbuff-switch-to-next-buffer)
+           ;; ("C-S-<tab>" . nswbuff-switch-to-previous-buffer)
+           :map nswbuff-override-map
+           ("b" . nswbuff-switch-to-previous-buffer)
+           ("f" . nswbuff-switch-to-next-buffer))
+    :config (set-face-background 'nswbuff-current-buffer-face "#F66"))
 #+end_src
 
 * Build-In Packages Setup
