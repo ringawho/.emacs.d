@@ -512,6 +512,14 @@ It will install fonts, but on Windows, it just download it. You should be instal
   (setq org-refile-targets '((nil . (:maxlevel . 2))))
   (setq org-refile-use-outline-path t)
   (setq org-outline-path-complete-in-steps nil)
+
+  (setq org-emphasis-alist
+        '(("*" (:weight bold :foreground "#EE9D6B"))
+          ("/" italic)
+          ("_" underline)
+          ("=" org-verbatim verbatim)
+          ("~" org-code verbatim)
+          ("+" (:strike-through t))))
 #+end_src
 
 * Cursor
@@ -678,7 +686,9 @@ It will install fonts, but on Windows, it just download it. You should be instal
     :defer 3
     :diminish
     :config (progn
-              (beacon-mode 1)))
+              (beacon-mode 1)
+              (setq beacon-size 20)
+              (setq beacon-color "#F66")))
 #+end_src
 
 ** Hungry Delete
@@ -978,6 +988,36 @@ Charset auto detector
            ("b" . nswbuff-switch-to-previous-buffer)
            ("f" . nswbuff-switch-to-next-buffer))
     :config (set-face-background 'nswbuff-current-buffer-face "#F66"))
+#+end_src
+
+** Smart move beginning of line
+#+begin_src emacs-lisp
+  (defun ringawho/smarter-move-beginning-of-line (arg)
+    "Move point back to indentation of beginning of line.
+
+        Move point to the first non-whitespace character on this line.
+        If point is already there, move to the beginning of the line.
+        Effectively toggle between the first non-whitespace character and
+        the beginning of the line.
+
+        If ARG is not nil or 1, move forward ARG - 1 lines first.  If
+        point reaches the beginning or end of the buffer, stop there."
+    (interactive "^p")
+    (setq arg (or arg 1))
+
+    ;; Move lines first
+    (when (/= arg 1)
+      (let ((line-move-visual nil))
+        (forward-line (1- arg))))
+
+    (let ((orig-point (point)))
+      (back-to-indentation)
+      (when (= orig-point (point))
+        (move-beginning-of-line 1))))
+
+  ;; remap C-a to `smarter-move-beginning-of-line'
+  (global-set-key [remap move-beginning-of-line]
+                  'ringawho/smarter-move-beginning-of-line)
 #+end_src
 
 * Build-In Packages Setup
