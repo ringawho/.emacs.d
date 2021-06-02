@@ -20,7 +20,7 @@
   (setq inhibit-startup-message t)
   (tool-bar-mode 0)
   (fset 'yes-or-no-p 'y-or-n-p)
-  (set-frame-parameter nil 'left-fringe 0)
+  (fringe-mode '(0 . 0))
   (set-frame-parameter nil 'alpha '(100 . 90))
 #+end_src
 
@@ -504,7 +504,13 @@ It will install fonts, but on Windows, it just download it. You should be instal
 
 ** Others
 #+begin_src emacs-lisp
-  (setq org-ellipsis " ↩")
+  (setq org-startup-folded t
+        org-ellipsis " ↩"
+        org-hide-emphasis-markers t
+        org-src-tab-acts-natively t
+        org-src-window-setup 'current-window
+        org-agenda-window-setup 'current-window)
+
   (add-hook 'org-mode-hook (lambda ()
                              (setq org-clock-sound "~/.emacs.d/org-clock.mp3")
                              (org-indent-mode)))
@@ -525,6 +531,10 @@ It will install fonts, but on Windows, it just download it. You should be instal
 * Cursor
 #+begin_src emacs-lisp
   ;; (setq-default cursor-type '(bar . 4))
+
+  ;; don't use caret in windows (caret is thin line, not box)
+  (setq w32-use-visible-system-caret nil)
+
   (setq blink-cursor-blinks 0)
   (add-hook 'after-init-hook (lambda ()
                                (set-cursor-color "#F66")))
