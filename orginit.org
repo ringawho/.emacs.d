@@ -502,6 +502,14 @@ It will install fonts, but on Windows, it just download it. You should be instal
                 (set-face-attribute 'org-table nil :family table-font))))
 #+end_src
 
+** Org appear
+When ~org-hide-emphasis-markers~ turned on, ~org-appear~ temporarily shows the emphasis markers when you place cursor of these text.
+#+begin_src emacs-lisp
+  (use-package org-appear
+    :ensure t
+    :hook (org-mode . org-appear-mode))
+#+end_src
+
 ** Others
 #+begin_src emacs-lisp
   (setq org-startup-folded t
