@@ -1073,6 +1073,13 @@ Charset auto detector
 
 * Show Trailing Whitespace
 #+begin_src emacs-lisp
+  (setq whitespace-style '(face trailing))
+  (add-hook 'prog-mode-hook 'whitespace-mode)
+  (add-hook 'org-mode-hook 'whitespace-mode)
+#+end_src
+
+(Not Used)
+#+begin_src emacs-lisp :tangle no
   (setq-default show-trailing-whitespace t)
   (rx-define special
     (seq line-start (0+ " ") "*" (0+ not-newline) "*"))
