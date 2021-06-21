@@ -472,7 +472,8 @@ It will install fonts, but on Windows, it just download it. You should be instal
 #+begin_src emacs-lisp
   (use-package olivetti
     :ensure t
-    :hook (org-mode . olivetti-mode))
+    :hook (org-mode . olivetti-mode)
+    :custom ((olivetti-body-width 0.8)))
 #+end_src
 
 ** Org TODO
@@ -514,6 +515,7 @@ When ~org-hide-emphasis-markers~ turned on, ~org-appear~ temporarily shows the e
 #+begin_src emacs-lisp
   (setq org-startup-folded t
         org-ellipsis " ↩"
+        org-catch-invisible-edits 'error
         org-hide-emphasis-markers t
         org-src-tab-acts-natively t
         org-src-window-setup 'current-window
