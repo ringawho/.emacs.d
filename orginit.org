@@ -537,6 +537,9 @@ When ~org-hide-emphasis-markers~ turned on, ~org-appear~ temporarily shows the e
           ("=" org-verbatim verbatim)
           ("~" org-code verbatim)
           ("+" (:strike-through t))))
+
+  (set-face-attribute 'org-block-begin-line nil :foreground "#666666")
+  (set-face-attribute 'org-block-end-line nil :foreground "#505050")
 #+end_src
 
 * Cursor
