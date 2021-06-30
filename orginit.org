@@ -489,6 +489,12 @@ It will install fonts, but on Windows, it just download it. You should be instal
 ** Org Agenda
 #+begin_src emacs-lisp
   (global-set-key (kbd "C-c a") 'org-agenda)
+
+  (add-hook 'org-agenda-mode-hook
+            (lambda ()
+              (setq org-agenda-prefix-format
+                    (cons '(todo . "%l%i %-12:c")
+                          org-agenda-prefix-format))))
 #+end_src
 
 ** Org Capture
@@ -522,21 +528,17 @@ When ~org-hide-emphasis-markers~ turned on, ~org-appear~ temporarily shows the e
         org-src-window-setup 'current-window
         org-agenda-window-setup 'current-window)
 
-  (add-hook 'org-mode-hook (lambda ()
-                             (setq org-clock-sound "~/.emacs.d/org-clock.mp3")
-                             (org-indent-mode)))
+  (add-hook 'org-mode-hook
+            (lambda ()
+              (setq org-clock-sound "~/.emacs.d/org-clock.mp3")
+              (setq org-emphasis-alist
+                    (cons '("*" (:weight bold :foreground "#EE9D6B"))
+                          org-emphasis-alist))
+              (org-indent-mode)))
 
   (setq org-refile-targets '((nil . (:maxlevel . 2))))
   (setq org-refile-use-outline-path t)
   (setq org-outline-path-complete-in-steps nil)
-
-  (setq org-emphasis-alist
-        '(("*" (:weight bold :foreground "#EE9D6B"))
-          ("/" italic)
-          ("_" underline)
-          ("=" org-verbatim verbatim)
-          ("~" org-code verbatim)
-          ("+" (:strike-through t))))
 
   (set-face-attribute 'org-block-begin-line nil :foreground "#666666")
   (set-face-attribute 'org-block-end-line nil :foreground "#505050")
