@@ -9,8 +9,7 @@
   (package-refresh-contents)
   (package-install 'use-package))
 
-(use-package diminish :ensure t)
-(use-package bind-key :ensure t)
+(setq use-package-always-ensure t)
 
 (defun load-custom-file (org-filename)
   (let ((el-filename (concat (file-name-sans-extension org-filename) ".el")))
