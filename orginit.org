@@ -164,10 +164,10 @@ It will install fonts, but on Windows, it just download it. You should be instal
 
   (use-package org-sticky-header
     :defer t
-    :hook (org-mode . (lambda ()
-                        (org-sticky-header-mode)
-                        (fset 'org-sticky-header--fetch-stickyline
-                              #'ringawho/sticky-header-content))))
+    :hook (org-mode . org-sticky-header-mode)
+    :config (advice-add 'org-sticky-header--fetch-stickyline
+                        :override
+                        #'ringawho/sticky-header-content))
 #+end_src
 
 ** Org Image
