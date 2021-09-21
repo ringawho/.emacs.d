@@ -81,7 +81,8 @@ It will install fonts, but on Windows, it just download it. You should be instal
 
   (use-package doom-modeline
     :config (doom-modeline-mode 1)
-    :custom (doom-modeline-height 35))
+    :custom ((doom-modeline-height 35)
+             (doom-modeline-project-detection 'projectile)))
 #+end_src
 
 ** Line And Column Number
