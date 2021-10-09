@@ -175,7 +175,8 @@ It will install fonts, but on Windows, it just download it. You should be instal
 #+begin_src emacs-lisp
   (use-package org-superstar
     :defer t
-    :hook (org-mode . org-superstar-mode))
+    :hook (org-mode . org-superstar-mode)
+    :custom ((org-superstar-remove-leading-stars t)))
 #+end_src
 
 ** Org Sticky Header
@@ -298,12 +299,14 @@ When ~org-hide-emphasis-markers~ turned on, ~org-appear~ temporarily shows the e
              (org-refile-use-outline-path t)
              (org-outline-path-complete-in-steps nil))
     :hook (org-mode . org-indent-mode)
-    :config (progn
-              (setq org-emphasis-alist
-                    (cons '("*" (:weight bold :foreground "#EE9D6B"))
-                          org-emphasis-alist))
-              (set-face-attribute 'org-block-begin-line nil :foreground "#666666")
-              (set-face-attribute 'org-block-end-line nil :foreground "#505050")))
+    :config
+    (setq org-emphasis-alist
+          (cons '("*" (:weight bold :foreground "#EE9D6B"))
+                org-emphasis-alist))
+    (set-face-attribute 'org-block-begin-line nil :foreground "#666666")
+    (set-face-attribute 'org-block-end-line nil :foreground "#505050")
+    (add-to-list 'org-structure-template-alist
+                 '("el" . "src emacs-lisp")))
 #+end_src
 
 * Cursor
@@ -741,17 +744,18 @@ Charset auto detector
 #+end_src
 
 ** Smart move beginning of line
+https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-line
 #+begin_src emacs-lisp
   (defun ringawho/smarter-move-beginning-of-line (arg)
     "Move point back to indentation of beginning of line.
 
-        Move point to the first non-whitespace character on this line.
-        If point is already there, move to the beginning of the line.
-        Effectively toggle between the first non-whitespace character and
-        the beginning of the line.
+    Move point to the first non-whitespace character on this line.
+    If point is already there, move to the beginning of the line.
+    Effectively toggle between the first non-whitespace character and
+    the beginning of the line.
 
-        If ARG is not nil or 1, move forward ARG - 1 lines first.  If
-        point reaches the beginning or end of the buffer, stop there."
+    If ARG is not nil or 1, move forward ARG - 1 lines first.  If
+    point reaches the beginning or end of the buffer, stop there."
     (interactive "^p")
     (setq arg (or arg 1))
 
@@ -768,6 +772,19 @@ Charset auto detector
   ;; remap C-a to `smarter-move-beginning-of-line'
   (global-set-key [remap move-beginning-of-line]
                   'ringawho/smarter-move-beginning-of-line)
+#+end_src
+
+** Hydra
+#+begin_src emacs-lisp
+  (use-package hydra
+    :config
+    (defhydra hydra-move (global-map "C-c m" :timeout 10)
+      "move"
+      ("n" next-line "next line")
+      ("p" previous-line "previous line")
+      ("b" backward-char "backward char")
+      ("f" forward-char "forward char")
+      ("q" nil "quit")))
 #+end_src
 
 * Build-In Packages Setup
@@ -934,6 +951,8 @@ Charset auto detector
 
   (setq gc-cons-threshold (* 100 1024 1024))
   (setq read-process-output-max (* 1024 1024))
+
+  (bind-key "C-x p" 'pop-to-mark-command)
 #+end_src
 
 * Load Custom
