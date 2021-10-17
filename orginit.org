@@ -787,6 +787,13 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
       ("q" nil "quit")))
 #+end_src
 
+** Elfeed
+#+begin_src emacs-lisp
+  (use-package elfeed
+    :ensure t
+    :bind ("C-x w" . elfeed))
+#+end_src
+
 * Build-In Packages Setup
 ** Ibuffer
 #+begin_src emacs-lisp
