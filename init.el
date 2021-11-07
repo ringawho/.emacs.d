@@ -1,16 +1,3 @@
-(require 'package)
-(setq package-enable-at-startup nil)
-(add-to-list 'package-archives '("gnu"   . "https://elpa.emacs-china.org/gnu/"))
-(add-to-list 'package-archives '("melpa" . "https://elpa.emacs-china.org/melpa/"))
-
-(package-initialize)
-
-(unless (package-installed-p 'use-package)
-  (package-refresh-contents)
-  (package-install 'use-package))
-
-(setq use-package-always-ensure t)
-
 (defun load-custom-file (org-filename)
   (let ((el-filename (concat (file-name-sans-extension org-filename) ".el")))
     (cond
