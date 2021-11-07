@@ -372,18 +372,6 @@ When ~org-hide-emphasis-markers~ turned on, ~org-appear~ temporarily shows the e
     (set-frame-parameter nil 'scroll-bar-width 13))
 #+end_src
 
-* Auto Save
-[[https://github.com/manateelazycat/auto-save][Auto Save Repositories]]
-#+begin_src emacs-lisp
-  (use-package auto-save
-    :quelpa (auto-save
-             :fetcher github
-             :repo "/manateelazycat/auto-save")
-    :custom ((auto-save-idle 1)
-             (auto-save-silent t))
-    :config (auto-save-enable))
-#+end_src
-
 * Packages
 ** Try
 #+begin_src emacs-lisp
@@ -679,6 +667,34 @@ Charset auto detector
     :config (set-face-background 'nswbuff-current-buffer-face "#F66"))
 #+end_src
 
+** Hydra
+#+begin_src emacs-lisp
+  (use-package hydra
+    :config
+    (defhydra hydra-move (global-map "C-c m" :timeout 10)
+      "move"
+      ("n" next-line "next line")
+      ("p" previous-line "previous line")
+      ("b" backward-char "backward char")
+      ("f" forward-char "forward char")
+      ("q" nil "quit")))
+#+end_src
+
+** Elfeed
+#+begin_src emacs-lisp
+  (use-package elfeed
+    :ensure t
+    :bind ("C-x w" . elfeed))
+#+end_src
+
+** Dired subtree
+#+begin_src emacs-lisp
+  (use-package dired-subtree
+    :bind (:map dired-mode-map
+                ("TAB" . dired-subtree-cycle))
+    :custom ((dired-subtree-use-backgrounds nil)))
+#+end_src
+
 ** Smart move beginning of line
 https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-line
 #+begin_src emacs-lisp
@@ -710,24 +726,16 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
                   'ringawho/smarter-move-beginning-of-line)
 #+end_src
 
-** Hydra
+** Auto Save
+[[https://github.com/manateelazycat/auto-save][Auto Save Repositories]]
 #+begin_src emacs-lisp
-  (use-package hydra
-    :config
-    (defhydra hydra-move (global-map "C-c m" :timeout 10)
-      "move"
-      ("n" next-line "next line")
-      ("p" previous-line "previous line")
-      ("b" backward-char "backward char")
-      ("f" forward-char "forward char")
-      ("q" nil "quit")))
-#+end_src
-
-** Elfeed
-#+begin_src emacs-lisp
-  (use-package elfeed
-    :ensure t
-    :bind ("C-x w" . elfeed))
+  (use-package auto-save
+    :quelpa (auto-save
+             :fetcher github
+             :repo "/manateelazycat/auto-save")
+    :custom ((auto-save-idle 3)
+             (auto-save-silent t))
+    :config (auto-save-enable))
 #+end_src
 
 * Build-In Packages Setup
