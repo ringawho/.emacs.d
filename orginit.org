@@ -100,8 +100,9 @@
 
 ** Theme
 #+begin_src emacs-lisp
-  (use-package zenburn-theme
-    :config (load-theme 'zenburn t))
+  (unless (ringawho/get-config :use-custom-theme)
+    (use-package zenburn-theme
+      :config (load-theme 'zenburn t)))
 
   (defun ringawho/load-spacemacs-theme ()
     (interactive)
