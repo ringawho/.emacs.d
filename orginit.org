@@ -598,9 +598,16 @@ Now use ivy
 
 ** Page break lines
 #+begin_src emacs-lisp
+  (defun set-page-break-lines-max-width (window)
+    (setq page-break-lines-max-width
+          (floor (* (window-body-width) 0.8))))
   (use-package page-break-lines
     :diminish
-    :config (global-page-break-lines-mode))
+    :custom ((page-break-lines-char ?∞))
+    :config (progn (global-page-break-lines-mode)
+                   (advice-add 'page-break-lines--update-display-table
+                               :before
+                               #'set-page-break-lines-max-width)))
 #+end_src
 
 ** unicad
