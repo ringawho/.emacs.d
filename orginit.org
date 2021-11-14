@@ -703,6 +703,12 @@ Charset auto detector
     :custom ((dired-subtree-use-backgrounds nil)))
 #+end_src
 
+** Dimmer
+#+begin_src emacs-lisp
+  (use-package dimmer
+    :hook (after-init . dimmer-mode))
+#+end_src
+
 ** Smart move beginning of line
 https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-line
 #+begin_src emacs-lisp
