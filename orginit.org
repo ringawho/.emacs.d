@@ -50,6 +50,8 @@
   (fset 'yes-or-no-p 'y-or-n-p)
   (fringe-mode '(0 . 0))
   (set-frame-parameter nil 'alpha '(100 . 90))
+  (setq use-file-dialog nil)
+  (setq use-dialog-box nil)
 #+end_src
 
 ** Font
@@ -707,6 +709,21 @@ Charset auto detector
 #+begin_src emacs-lisp
   (use-package dimmer
     :hook (after-init . dimmer-mode))
+#+end_src
+
+** Diff-hl
+#+begin_src emacs-lisp
+  (use-package diff-hl
+    :config (progn
+              (global-diff-hl-mode)
+              (diff-hl-margin-mode)))
+#+end_src
+
+** Ripgrep
+#+begin_src emacs-lisp
+  (when (executable-find "rg")
+    (use-package rg
+      :bind (("M-?" . rg-project))))
 #+end_src
 
 ** Smart move beginning of line
