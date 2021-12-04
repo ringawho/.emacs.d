@@ -86,6 +86,7 @@
 #+begin_src emacs-lisp
   (defun ringawho/set-org-table-face ()
     (when (display-graphic-p)
+      (require 'org-faces)
       (when-let ((table-font (ringawho/get-config :org-table-font)))
         (set-face-attribute 'org-table nil :family table-font))))
 #+end_src
@@ -95,7 +96,8 @@
   (defun ringawho/set-font ()
     (interactive)
     (ringawho/set-frame-font)
-    (ringawho/set-chinese-font))
+    (ringawho/set-chinese-font)
+    (ringawho/set-org-table-face))
 
   (ringawho/set-font)
 #+end_src
@@ -298,13 +300,6 @@ Use powershell, only avaliable on Windows
 ** Org Capture
 #+begin_src emacs-lisp
   (global-set-key (kbd "C-c c") 'org-capture)
-#+end_src
-
-** Org table font
-#+begin_src emacs-lisp
-  (use-package org-faces
-    :ensure nil
-    :config (ringawho/set-org-table-face))
 #+end_src
 
 ** Org appear
