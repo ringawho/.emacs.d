@@ -503,8 +503,8 @@ Now use ivy
                   ((t (:inherit ace-jump-face-background :height 3.0)))))
 #+end_src
 
-** Swiper Counsel Ivy Avy
-#+begin_src emacs-lisp
+** Swiper Counsel Ivy Avy (Not Used)
+#+begin_src emacs-lisp :tangle no
   (use-package ivy
     :diminish
     :custom ((ivy-use-virtual-buffers t)
@@ -543,6 +543,36 @@ Now use ivy
     :bind ("M-s" . avy-goto-char))
 
   (use-package ivy-avy)
+#+end_src
+
+** Vertico
+#+begin_src emacs-lisp
+  (use-package vertico
+    :hook (after-init . vertico-mode))
+#+end_src
+
+** Orderless
+#+begin_src emacs-lisp
+  ;; basic (completion-styles '(substring))
+  (use-package orderless
+    :custom (completion-styles '(orderless)))
+#+end_src
+
+** consult
+#+begin_src emacs-lisp
+  (defun ringawho/get-project-root ()
+    (when (fboundp 'projectile-project-root)))
+  (use-package consult
+    :bind (("C-x b" . consult-buffer)
+           ("C-s" . consult-line)
+           :map minibuffer-local-map
+           ("C-r" . consult-history))
+    ;; use `consult-rigrep' need set `consult-project-root-function'
+    :custom ((consult-project-root-function #'ringawho/get-project-root)
+             (completion-in-region-function #'consult-completion-in-region))
+    :config (progn
+              (consult-customize
+               consult-buffer :preview-key nil)))
 #+end_src
 
 ** Paredit
@@ -658,14 +688,19 @@ Charset auto detector
 #+end_src
 
 ** Helpful
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle no
   (use-package helpful
-    :custom ((counsel-describe-function-function #'helpful-callable)
-             (setq counsel-describe-variable-function #'helpful-variable))
-    :bind (([remap describe-function] . counsel-describe-function)
+    :bind (([remap describe-function] . helpful-function)
            ([remap describe-command] . helpful-command)
-           ([remap describe-variable] . counsel-describe-variable)
+           ([remap describe-variable] . helpful-variable)
            ([remap describe-key] . helpful-key)))
+  ;; (use-package helpful
+  ;;   :custom ((counsel-describe-function-function #'helpful-callable)
+  ;;            (setq counsel-describe-variable-function #'helpful-variable))
+  ;;   :bind (([remap describe-function] . counsel-describe-function)
+  ;;          ([remap describe-command] . helpful-command)
+  ;;          ([remap describe-variable] . counsel-describe-variable)
+  ;;          ([remap describe-key] . helpful-key)))
 #+end_src
 
 ** Mac Path
@@ -789,7 +824,8 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
     :config (progn
               (add-to-list 'recentf-exclude "loaddefs.el")
               (add-to-list 'recentf-exclude ".*autoloads.el")
-              (add-to-list 'recentf-exclude "bookmarks")))
+              (add-to-list 'recentf-exclude "bookmarks")
+              (recentf-mode)))
 #+end_src
 ** dired
 #+begin_src emacs-lisp
