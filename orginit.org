@@ -3,8 +3,10 @@
 #+begin_src emacs-lisp
   (require 'package)
   (setq package-enable-at-startup nil)
-  (add-to-list 'package-archives '("gnu"   . "https://elpa.emacs-china.org/gnu/"))
-  (add-to-list 'package-archives '("melpa" . "https://elpa.emacs-china.org/melpa/"))
+  ;; (add-to-list 'package-archives '("gnu"   . "https://elpa.emacs-china.org/gnu/"))
+  ;; (add-to-list 'package-archives '("melpa" . "https://elpa.emacs-china.org/melpa/"))
+  (setq package-archives '(("gnu"   . "https://elpa.zilongshanren.com/gnu/")
+                           ("melpa" . "https://elpa.zilongshanren.com/melpa/")))
   (package-initialize)
 #+end_src
 
@@ -568,8 +570,8 @@ Now use ivy
                          (ibuffer-do-sort-by-alphabetic)))))
 #+end_src
 
-** lsp-mode
-#+begin_src emacs-lisp
+** lsp-mode (Not Used)
+#+begin_src emacs-lisp :tangle no
   (use-package lsp-mode
     :defer 3
     :hook ((c-mode c++-mode) . lsp-deferred)
@@ -586,6 +588,18 @@ Now use ivy
     :hook (java-mode . lsp-deferred)
     :bind-keymap ("C-c l" . lsp-command-map)
     :custom ((lsp-completion-provider :none)))
+#+end_src
+
+** nox
+#+begin_src emacs-lisp
+  (use-package nox
+    :quelpa (nox
+             :fetcher github
+             :repo "/manateelazycat/nox")
+    :config (add-to-list 'nox-server-programs
+                         '((js-mode typescript-mode)
+                           . ("typescript-language-server"
+                              "--stdio"))))
 #+end_src
 
 ** imenu-list
