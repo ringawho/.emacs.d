@@ -566,6 +566,7 @@ Now use ivy
   (use-package consult
     :bind (("C-x b" . consult-buffer)
            ("C-s" . consult-line)
+           ("M-y" . consult-yank-from-kill-ring)
            :map minibuffer-local-map
            ("C-r" . consult-history))
     ;; use `consult-rigrep' need set `consult-project-root-function'
@@ -766,6 +767,8 @@ Performance issue when edit large file.
 ** Diff-hl
 #+begin_src emacs-lisp
   (use-package diff-hl
+    :hook ((magit-pre-refresh . diff-hl-magit-pre-refresh)
+           (magit-post-refresh . diff-hl-magit-post-refresh))
     :config (progn
               (global-diff-hl-mode)
               (diff-hl-margin-mode)))
