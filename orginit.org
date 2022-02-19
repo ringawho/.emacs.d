@@ -673,8 +673,9 @@ Charset auto detector
     :defer t)
 #+end_src
 
-** Highlight indent guides
-#+begin_src emacs-lisp
+** Highlight indent guides (Not Used)
+Performance issue when edit large file.
+#+begin_src emacs-lisp :tangle no
   (use-package highlight-indent-guides
     :diminish
     :hook (prog-mode . highlight-indent-guides-mode)
