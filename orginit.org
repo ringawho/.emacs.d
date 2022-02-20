@@ -210,8 +210,8 @@ It will install fonts, but on Windows, it just download it. You should be instal
 #+begin_src emacs-lisp
   (use-package org-superstar
     :defer t
-    :hook (org-mode . org-superstar-mode)
-    :custom ((org-superstar-remove-leading-stars t)))
+    ;; :custom ((org-superstar-remove-leading-stars t))
+    :hook (org-mode . org-superstar-mode))
 #+end_src
 
 ** Org Sticky Header
@@ -779,6 +779,11 @@ Performance issue when edit large file.
   (when (executable-find "rg")
     (use-package rg
       :bind (("M-?" . rg-project))))
+#+end_src
+
+** Scratch
+#+begin_src emacs-lisp
+  (use-package scratch)
 #+end_src
 
 ** Smart move beginning of line
