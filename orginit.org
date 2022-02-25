@@ -550,6 +550,13 @@ Now use ivy
   (use-package vertico
     :hook (after-init . vertico-mode)
     :custom (vertico-cycle t))
+  (use-package vertico-directory
+    :after vertico
+    :ensure nil
+    :bind (:map vertico-map
+                ("RET" . vertico-directory-enter)
+                ("DEL" . vertico-directory-delete-char)
+                ("M-DEL" . vertico-directory-delete-word)))
 #+end_src
 
 ** Orderless
@@ -583,8 +590,8 @@ Now use ivy
     :init (marginalia-mode))
 #+end_src
 
-** Paredit
-#+begin_src emacs-lisp
+** Paredit (Not Used)
+#+begin_src emacs-lisp :tangle no
   (use-package paredit
     :hook ((emacs-lisp-mode lisp-mode scheme-mode) . enable-paredit-mode)
     :config (define-key paredit-mode-map (kbd "C-j") nil))
