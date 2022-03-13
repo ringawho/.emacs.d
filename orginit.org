@@ -1,3 +1,10 @@
+* GC
+#+begin_src emacs-lisp
+  (setq gc-cons-threshold (* 64 1024 1024))
+  (setq gc-cons-percentage 0.5)
+  (setq read-process-output-max (* 1024 1024))
+#+end_src
+
 * Package Manager
 ** Basic package setup
 #+begin_src emacs-lisp
@@ -27,7 +34,6 @@
     :config (quelpa-use-package-activate-advice))
   (require 'quelpa-use-package)
 #+end_src
-
 * Early custom
 #+begin_src emacs-lisp
   (defun ringawho/get-config (key)
@@ -973,36 +979,29 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
 
 * Others
 #+begin_src emacs-lisp
+  (setq make-backup-files nil)
+  (setq ring-bell-function 'ignore)
+  (setq save-interprogram-paste-before-kill t)
+  (bind-key "C-x p" 'pop-to-mark-command)
   (setq-default truncate-lines t)
+  (delete-selection-mode 1)
   (show-paren-mode t)
+  (global-auto-revert-mode 1)
   (add-hook 'prog-mode-hook (lambda ()
                               (electric-pair-mode 1)))
-  ;; (add-hook 'after-init-hook (lambda ()
-  ;;                              (set-face-foreground 'show-paren-match "#FF0")
-  ;;                              (set-face-background 'show-paren-match "#555")
-  ;;                              (set-face-background 'region "#505356")))
 
-  (setq make-backup-files nil)
-
-  (global-auto-revert-mode 1)
-  ;; (setq auto-revert-verbose nil)
-  ;; (global-set-key (kbd "<f5>") 'revert-buffer)
-
-  (setq save-interprogram-paste-before-kill t)
-
-  (delete-selection-mode 1)
   (defun ringawho/newline-at-end-of-line ()
     (interactive)
     (move-end-of-line 1)
     (newline-and-indent))
   (global-set-key (kbd "S-<return>") #'ringawho/newline-at-end-of-line)
 
-  (setq ring-bell-function 'ignore)
-
-  (setq gc-cons-threshold (* 100 1024 1024))
-  (setq read-process-output-max (* 1024 1024))
-
-  (bind-key "C-x p" 'pop-to-mark-command)
+  ;; (add-hook 'after-init-hook (lambda ()
+  ;;                              (set-face-foreground 'show-paren-match "#FF0")
+  ;;                              (set-face-background 'show-paren-match "#555")
+  ;;                              (set-face-background 'region "#505356")))
+  ;; (setq auto-revert-verbose nil)
+  ;; (global-set-key (kbd "<f5>") 'revert-buffer)
 #+end_src
 
 * Load Custom
