@@ -314,7 +314,8 @@ Use powershell, only avaliable on Windows
 When ~org-hide-emphasis-markers~ turned on, ~org-appear~ temporarily shows the emphasis markers when you place cursor of these text.
 #+begin_src emacs-lisp
   (use-package org-appear
-    :hook (org-mode . org-appear-mode))
+    :hook (org-mode . org-appear-mode)
+    :custom (org-appear-autolinks t))
 #+end_src
 
 ** Others
