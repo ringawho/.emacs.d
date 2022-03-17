@@ -462,8 +462,11 @@ When ~org-hide-emphasis-markers~ turned on, ~org-appear~ temporarily shows the e
                                  company-dabbrev))
              (company-dabbrev-downcase nil)))
 
-  (use-package company-box
-    :hook (company-mode . company-box-mode))
+  ;; (use-package company-box
+  ;;   :hook (company-mode . company-box-mode))
+
+  (use-package company-posframe
+    :hook (company-mode . company-posframe-mode))
 #+end_src
 
 ** Yasnippet
