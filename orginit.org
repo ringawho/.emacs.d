@@ -25,6 +25,7 @@
     (package-install 'use-package))
   (require 'use-package)
   (setq use-package-always-ensure t)
+  ;; (setq use-package-compute-statistics t)
 #+end_src
 
 ** Quelpa-use-package
@@ -619,8 +620,9 @@ Now use ivy
 #+end_src
 
 ** Projectile
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle no
   (use-package projectile
+    :defer 3
     :config (progn
               (projectile-global-mode)
               (define-key projectile-mode-map (kbd "C-c p") #'projectile-command-map)
@@ -659,6 +661,7 @@ Now use ivy
 ** nox
 #+begin_src emacs-lisp
   (use-package nox
+    :defer 3
     :quelpa (nox
              :fetcher github
              :repo "/manateelazycat/nox")
