@@ -747,7 +747,9 @@ Performance issue when edit large file.
 #+begin_src emacs-lisp
   (when *is-mac*
     (use-package exec-path-from-shell
-      :config (exec-path-from-shell-initialize)))
+      :config
+      (setq exec-path-from-shell-arguments '("-l"))
+      (exec-path-from-shell-initialize)))
 #+end_src
 
 ** Nswbuff
