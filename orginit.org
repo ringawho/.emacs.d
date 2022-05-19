@@ -442,8 +442,8 @@ When ~org-hide-emphasis-markers~ turned on, ~org-appear~ temporarily shows the e
     :defer 3)
 #+end_src
 
-** Company
-#+begin_src emacs-lisp
+** Company (Not Used)
+#+begin_src emacs-lisp :tangle no
   (use-package company
     :hook (after-init . global-company-mode)
     :custom ((company-show-numbers t)
@@ -600,6 +600,16 @@ Now use ivy
 #+begin_src emacs-lisp
   (use-package marginalia
     :init (marginalia-mode))
+#+end_src
+
+** Corfu
+#+begin_src emacs-lisp
+  (use-package corfu
+    :init (global-corfu-mode)
+    :custom ((corfu-cycle t)
+             (corfu-auto t)))
+  (use-package emacs
+    :init (setq tab-always-indent 'complete))
 #+end_src
 
 ** Perspective

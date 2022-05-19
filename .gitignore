@@ -7,6 +7,8 @@
 /server
 /transient
 /quelpa
+/eaf
+/eln-cache
 custom-before.el
 custom-before.org
 custom.el
@@ -23,8 +25,10 @@ network-security.data
 bookmarks
 
 .dap-breakpoints
+.org-id-locations
 /.lsp-session-v1
 /java-lanugage-server
 /workspace
+session.*
 
 org-clock.mp3
