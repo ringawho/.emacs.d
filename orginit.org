@@ -320,6 +320,22 @@ When ~org-hide-emphasis-markers~ turned on, ~org-appear~ temporarily shows the e
     :custom (org-appear-autolinks t))
 #+end_src
 
+** Org extra electric pair
+#+begin_src emacs-lisp
+  (defvar ringawho/org-electric-pairs
+    '((?/ . ?/)
+      (?= . ?=)
+      (?~ . ?~)))
+
+  (defun ringawho/org-add-electric-pairs ()
+    (setq-local electric-pair-pairs
+                (append electric-pair-pairs ringawho/org-electric-pairs))
+    (setq-local electric-pair-text-pairs electric-pair-pairs))
+
+  (add-hook 'org-mode-hook
+            #'ringawho/org-add-electric-pairs)
+#+end_src
+
 ** Others
 #+begin_src emacs-lisp
   (use-package org
