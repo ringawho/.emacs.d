@@ -516,6 +516,12 @@ Now use ivy
              (corfu-auto t)))
   (use-package emacs
     :init (setq tab-always-indent 'complete))
+  (use-package cape
+    :config
+    (dolist (fun (list #'cape-symbol
+                       #'cape-file
+                       #'cape-dabbrev))
+      (add-to-list 'completion-at-point-functions fun)))
 #+end_src
 
 ** Company (Not Used)
