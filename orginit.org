@@ -153,6 +153,7 @@ It will install fonts, but on Windows, it just download it. You should be instal
   ;; (set-face-background 'line-number "#303336")
   ;; (set-face-background 'line-number-current-line "#292C2F")
   (add-hook 'prog-mode-hook #'display-line-numbers-mode)
+  (setq-default display-line-numbers-width 3)
 #+end_src
 
 ** Display emacs init time
@@ -481,7 +482,8 @@ Now use ivy
 #+begin_src emacs-lisp
   ;; basic (completion-styles '(substring))
   (use-package orderless
-    :custom (completion-styles '(orderless)))
+    :custom ((completion-styles '(orderless))
+             (orderless-component-separator #'orderless-escapable-split-on-space)))
 #+end_src
 
 ** Consult
