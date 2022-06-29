@@ -200,6 +200,10 @@ It will install fonts, but on Windows, it just download it. You should be instal
 ** Key
 #+begin_src emacs-lisp
   (global-set-key (kbd "C-x k") 'kill-current-buffer)
+  (bind-key "C-x p" 'pop-to-mark-command)
+  (require 'view)
+  (bind-key "C-v" 'View-scroll-half-page-forward)
+  (bind-key "M-v" 'View-scroll-half-page-backward)
 
   (when *is-mac*
     (setq mac-command-modifier 'meta)
@@ -1038,7 +1042,6 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
   (setq make-backup-files nil)
   (setq ring-bell-function 'ignore)
   (setq save-interprogram-paste-before-kill t)
-  (bind-key "C-x p" 'pop-to-mark-command)
   (setq-default truncate-lines t)
   (delete-selection-mode 1)
   (show-paren-mode t)
