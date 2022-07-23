@@ -365,8 +365,7 @@ When ~org-hide-emphasis-markers~ turned on, ~org-appear~ temporarily shows the e
 ** Org extra electric pair
 #+begin_src emacs-lisp
   (defvar ringawho/org-electric-pairs
-    '((?/ . ?/)
-      (?= . ?=)
+    '((?= . ?=)
       (?~ . ?~)))
 
   (defun ringawho/org-add-electric-pairs ()
@@ -487,6 +486,7 @@ Now use ivy
 #+begin_src emacs-lisp
   ;; basic (completion-styles '(substring))
   (use-package orderless
+    :after vertico
     :custom ((completion-styles '(orderless))
              (orderless-component-separator #'orderless-escapable-split-on-space)))
 #+end_src
@@ -496,6 +496,7 @@ Now use ivy
   (defun ringawho/get-project-root ()
     (when (fboundp 'projectile-project-root)))
   (use-package consult
+    :after vertico
     :bind (("C-x b" . consult-buffer)
            ("C-s" . consult-line)
            ("M-y" . consult-yank-from-kill-ring)
@@ -512,6 +513,7 @@ Now use ivy
 ** Marginalia
 #+begin_src emacs-lisp
   (use-package marginalia
+    :after vertico
     :init (marginalia-mode))
 #+end_src
 
@@ -521,8 +523,8 @@ Now use ivy
     :init (global-corfu-mode)
     :custom ((corfu-cycle t)
              (corfu-auto t)))
-  (use-package emacs
-    :init (setq tab-always-indent 'complete))
+  ;; (use-package emacs
+  ;;   :init (setq tab-always-indent 'complete))
   (use-package cape
     :config
     (dolist (fun (list #'cape-symbol
@@ -580,8 +582,8 @@ Now use ivy
     :custom ((lsp-completion-provider :none)))
 #+end_src
 
-** nox
-#+begin_src emacs-lisp
+** nox (Not Used)
+#+begin_src emacs-lisp :tangle no
   (use-package nox
     :defer 3
     :quelpa (nox
@@ -972,8 +974,8 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
   (add-hook 'window-buffer-change-functions #'ringawho/not-show-whitespace-in-special-buffer)
 #+end_src
 
-* Run Code Online
-#+begin_src emacs-lisp
+* Run Code Online (Not Used)
+#+begin_src emacs-lisp :tangle no
   (use-package request)
 
   ;; language langid websitepath
