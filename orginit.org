@@ -63,6 +63,9 @@
   (set-frame-parameter nil 'alpha '(100 . 90))
   (setq use-file-dialog nil)
   (setq use-dialog-box nil)
+  (when (>= emacs-major-version 28)
+    (setq word-wrap-by-category t)
+    (set-face-attribute 'fixed-pitch nil :family 'unspecified))
 #+end_src
 
 ** Font
@@ -296,24 +299,27 @@ Use powershell, only avaliable on Windows
       (when buffer-file
         (let* ((file-base (file-name-base buffer-file))
                (pic-dir (concat (file-name-directory buffer-file) file-base "-images/"))
-               (filename (concat (make-temp-name
-                                  (concat pic-dir
-                                          (format-time-string "%Y%m%d_%H%M%S_")))
-                                 ".png")))
+               (filename (concat (format-time-string "%Y%m%d_%H%M%S") ".png"))
+               (absolute-filename (concat pic-dir filename))
+               (relative-filename (concat "./" file-base "-images/" filename))
+               (command (cond
+                         (*is-windows* "powershell -command \"
+                            Add-Type -AssemblyName System.Windows.Forms;
+                            if ($([System.Windows.Forms.Clipboard]::ContainsImage())) {
+                              $image = [System.Windows.Forms.Clipboard]::GetImage();
+                              $image.Save('%s', [System.Drawing.Imaging.ImageFormat]::Png);
+                              Write-Output 'clipboard content saved as file'
+                            } else {
+                              Write-Output 'clipboard does not contain image data'
+                            }\"")
+                         (*is-mac*  "hs -c \"hs.pasteboard.readImage():saveToFile(\\\"%s\\\")\""))))
           (unless (file-exists-p pic-dir)
             (make-directory pic-dir))
-          (shell-command
-           (concat "powershell -command \"
-             Add-Type -AssemblyName System.Windows.Forms;
-             if ($([System.Windows.Forms.Clipboard]::ContainsImage())) {
-               $image = [System.Windows.Forms.Clipboard]::GetImage();
-               $image.Save('" filename "', [System.Drawing.Imaging.ImageFormat]::Png);
-               Write-Output 'clipboard content saved as file'
-             } else {
-               Write-Output 'clipboard does not contain image data'
-             }\""))
-          (insert (concat "[[file:" filename "]]"))
-          (org-display-inline-images)))))
+          (if (not command)
+              (message "No paste image command !!!")
+            (shell-command (format command absolute-filename))
+            (insert (concat "[[file:" relative-filename "]]"))
+            (org-display-inline-images))))))
 #+end_src
 *** Org scroll mode with images (Not Used)
 #+begin_src emacs-lisp :tangle no
