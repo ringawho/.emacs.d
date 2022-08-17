@@ -816,13 +816,24 @@ Performance issue when edit large file.
 #+begin_src emacs-lisp
   (use-package hydra
     :config
-    (defhydra hydra-move (global-map "C-c m" :timeout 10)
-      "move"
-      ("n" next-line "next line")
-      ("p" previous-line "previous line")
-      ("b" backward-char "backward char")
-      ("f" forward-char "forward char")
-      ("q" nil "quit")))
+    (defhydra hydra-move (:hint nil :foreign-keys warn)
+      "
+   ^Move^              ^Mark^
+  ^^------------------------------------
+   _n_: next line      _m_: mark
+   _p_: previous line  _x_: change point
+   _b_: backward char  _w_: copy
+   _f_: forward char
+  "
+      ("n" next-line)
+      ("p" previous-line)
+      ("b" backward-char)
+      ("f" forward-char)
+      ("m" set-mark-command)
+      ("x" exchange-point-and-mark)
+      ("w" kill-ring-save)
+      ("q" nil "quit"))
+    (bind-key "C-c m" 'hydra-move/body))
 #+end_src
 
 ** Elfeed
