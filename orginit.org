@@ -204,7 +204,7 @@ It will install fonts, but on Windows, it just download it. You should be instal
 ** Key
 #+begin_src emacs-lisp
   (global-set-key (kbd "C-x k") 'kill-current-buffer)
-  (bind-key "C-x p" 'pop-to-mark-command)
+  ;; (bind-key "C-x p" 'pop-to-mark-command)
   (require 'view)
   (bind-key "C-v" 'View-scroll-half-page-forward)
   (bind-key "M-v" 'View-scroll-half-page-backward)
@@ -375,6 +375,7 @@ When ~org-hide-emphasis-markers~ turned on, ~org-appear~ temporarily shows the e
       (?~ . ?~)))
 
   (defun ringawho/org-add-electric-pairs ()
+    (require 'elec-pair)
     (setq-local electric-pair-pairs
                 (append electric-pair-pairs ringawho/org-electric-pairs))
     (setq-local electric-pair-text-pairs electric-pair-pairs))
@@ -523,8 +524,41 @@ Now use ivy
     :init (marginalia-mode))
 #+end_src
 
-** Corfu
+** lsp-bridge
 #+begin_src emacs-lisp
+  (use-package lsp-bridge
+    :demand t
+    :quelpa (lsp-bridge
+             :fetcher github
+             :repo "manateelazycat/lsp-bridge"
+             :files ("*"))
+    :init
+    (use-package epc           :defer t)
+    (use-package ctable        :defer t)
+    (use-package deferred      :defer t)
+    (use-package s             :defer t)
+    (use-package posframe      :defer t)
+    (use-package markdown-mode :defer t)
+    :config
+    (defun lsp-bridge--mode-line-format ()
+      "Compose the LSP-bridge's mode-line."
+      (if (lsp-bridge-epc-live-p lsp-bridge-epc-process)
+          (setq-local mode-face 'lsp-bridge-alive-mode-line)
+        (setq-local mode-face 'lsp-bridge-kill-mode-line))
+      (when lsp-bridge-server
+        (propertize "lsp"
+                    'help-echo (format "server port: %s" lsp-bridge-server-port)
+                    'face mode-face)))
+    (setq acm-enable-tabnine-helper nil)
+    (dolist (hook (append '(emacs-lisp-mode-hook
+                            lisp-interaction-mode-hook)
+                          (ringawho/get-config :lsp-bridge-hooks)))
+      (add-hook hook (lambda ()
+                       (lsp-bridge-mode 1)))))
+#+end_src
+
+** Corfu (Not Used)
+#+begin_src emacs-lisp :tangle no
   (use-package corfu
     :init (global-corfu-mode)
     :custom ((corfu-cycle t)
