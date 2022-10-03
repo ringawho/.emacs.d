@@ -147,7 +147,7 @@ It will install fonts, but on Windows, it just download it. You should be instal
   (use-package doom-modeline
     :config (doom-modeline-mode 1)
     :custom ((doom-modeline-height 35)
-             (doom-modeline-project-detection 'projectile)))
+             (doom-modeline-project-detection 'project)))
 #+end_src
 
 ** Line And Column Number
@@ -500,8 +500,6 @@ Now use ivy
 
 ** Consult
 #+begin_src emacs-lisp
-  (defun ringawho/get-project-root ()
-    (when (fboundp 'projectile-project-root)))
   (use-package consult
     :after vertico
     :bind (("C-x b" . consult-buffer)
@@ -509,9 +507,7 @@ Now use ivy
            ("M-y" . consult-yank-from-kill-ring)
            :map minibuffer-local-map
            ("C-r" . consult-history))
-    ;; use `consult-rigrep' need set `consult-project-root-function'
-    :custom ((consult-project-root-function #'ringawho/get-project-root)
-             (completion-in-region-function #'consult-completion-in-region))
+    :custom ((completion-in-region-function #'consult-completion-in-region))
     :config (progn
               (consult-customize
                consult-buffer :preview-key nil)))
@@ -735,7 +731,7 @@ Now use ivy
     :config (define-key paredit-mode-map (kbd "C-j") nil))
 #+end_src
 
-** Projectile
+** Projectile (Not Used)
 #+begin_src emacs-lisp :tangle no
   (use-package projectile
     :defer 3
@@ -745,11 +741,22 @@ Now use ivy
               (setq projectile-completion-system 'ivy)))
 #+end_src
 
-** Ibuffer-projectile
-#+begin_src emacs-lisp
+** Ibuffer-projectile (Not Used)
+#+begin_src emacs-lisp :tangle no
   (use-package ibuffer-projectile
     :hook (ibuffer . (lambda ()
                        (ibuffer-projectile-set-filter-groups)
+                       (unless (eq ibuffer-sorting-mode 'alphabetic)
+                         (ibuffer-do-sort-by-alphabetic)))))
+#+end_src
+
+** Ibuffer-project
+#+begin_src emacs-lisp
+  (use-package ibuffer-project
+    :custom (ibuffer-project-root-functions
+             '((ibuffer-project-project-root . "Project")))
+    :hook (ibuffer . (lambda ()
+                       (setq ibuffer-filter-groups (ibuffer-project-generate-filter-groups))
                        (unless (eq ibuffer-sorting-mode 'alphabetic)
                          (ibuffer-do-sort-by-alphabetic)))))
 #+end_src
@@ -901,8 +908,8 @@ Performance issue when edit large file.
               (diff-hl-margin-mode)))
 #+end_src
 
-** Ripgrep
-#+begin_src emacs-lisp
+** Ripgrep (Not Used)
+#+begin_src emacs-lisp :tangle no
   (when (executable-find "rg")
     (use-package rg
       :bind (("M-?" . rg-project))))
