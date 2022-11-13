@@ -59,7 +59,10 @@
   (setq inhibit-startup-message t)
   (tool-bar-mode 0)
   (fset 'yes-or-no-p 'y-or-n-p)
-  (fringe-mode '(0 . 0))
+  (if (ringawho/get-config :no-fringe)
+      (fringe-mode '(0 . 0))
+    (fringe-mode nil)
+    (set-face-background 'fringe (face-background 'default)))
   (set-frame-parameter nil 'alpha '(100 . 90))
   (setq use-file-dialog nil)
   (setq use-dialog-box nil)
@@ -503,7 +506,26 @@ Now use ivy
   (use-package consult
     :after vertico
     :bind (("C-x b" . consult-buffer)
-           ("C-s" . consult-line)
+           ("C-s" . (lambda ()
+                      (interactive)
+                      (if (and (ringawho/get-config :consult-line-use-ripgrep)
+                               buffer-file-name)
+                          (let ((consult-project-function (lambda (_) nil))
+                                (consult-ripgrep-args
+                                 (string-join (list "rg"
+                                                    "--null"
+                                                    "--line-buffered"
+                                                    "--color=never"
+                                                    "--max-columns=1000"
+                                                    "--path-separator /"
+                                                    "--smart-case"
+                                                    "--no-heading"
+                                                    "--line-number"
+                                                    "--with-filename"
+                                                    (shell-quote-argument buffer-file-name))
+                                              " ")))
+                            (consult-ripgrep))
+                        (consult-line))))
            ("M-y" . consult-yank-from-kill-ring)
            :map minibuffer-local-map
            ("C-r" . consult-history))
