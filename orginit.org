@@ -28,8 +28,8 @@
   ;; (setq use-package-compute-statistics t)
 #+end_src
 
-** Quelpa-use-package
-#+begin_src emacs-lisp
+** Quelpa-use-package (Not Used)
+#+begin_src emacs-lisp :tangle no
   (use-package quelpa-use-package
     :custom ((quelpa-checkout-melpa-p nil)
              (quelpa-self-upgrade-p nil)
@@ -546,15 +546,9 @@ Now use ivy
 #+begin_src emacs-lisp
   (use-package lsp-bridge
     :demand t
-    :quelpa (lsp-bridge
-             :fetcher github
-             :repo "manateelazycat/lsp-bridge"
-             :files ("*"))
+    :load-path "~/.emacs.d/site-lisp/lsp-bridge"
     :init
     (use-package epc           :defer t)
-    (use-package ctable        :defer t)
-    (use-package deferred      :defer t)
-    (use-package s             :defer t)
     (use-package posframe      :defer t)
     (use-package markdown-mode :defer t)
     :config
@@ -974,12 +968,9 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
 #+end_src
 
 ** Auto Save
-[[https://github.com/manateelazycat/auto-save][Auto Save Repositories]]
 #+begin_src emacs-lisp
   (use-package auto-save
-    :quelpa (auto-save
-             :fetcher github
-             :repo "/manateelazycat/auto-save")
+    :load-path "~/.emacs.d/site-lisp/auto-save"
     :custom ((auto-save-idle 3)
              (auto-save-silent t))
     :config (auto-save-enable))
@@ -990,16 +981,7 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
   (use-package eaf
     :defer t
     :demand t
-    :quelpa (eaf
-             :fetcher github
-             :repo "emacs-eaf/emacs-application-framework"
-             :files ("*"))
-    :load-path "~/.emacs.d/site-lisp/emacs-application-framework"
-    :init
-    (use-package epc      :defer t)
-    (use-package ctable   :defer t)
-    (use-package deferred :defer t)
-    (use-package s        :defer t))
+    :load-path "~/.emacs.d/site-lisp/emacs-application-framework")
 #+end_src
 
 * Build-In Packages Setup
