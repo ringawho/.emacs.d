@@ -1,0 +1,17 @@
+:;exec emacs -batch -l   "$0" "$@" --no-site-file -q  # -*- Emacs-Lisp -*-
+;;     @emacs -batch -l "%~f0"  %*  --no-site-file -q  & goto :EOF
+
+;; https://www.emacswiki.org/emacs/EmacsScripts
+(require 'org)
+(let* ((org-filename (or (car command-line-args-left)
+                         "orginit.org"))
+       (org-whole-path (expand-file-name org-filename user-emacs-directory))
+       (el-whole-path (expand-file-name
+                       (concat (file-name-sans-extension org-filename) ".el")
+                       user-emacs-directory)))
+  (princ org-whole-path)
+  (princ el-whole-path)
+  (org-babel-tangle-file org-whole-path
+                         el-whole-path
+                         "emacs-lisp"))
+;;:EOF
