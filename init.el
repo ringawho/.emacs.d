@@ -7,5 +7,5 @@
                                      (org-babel-load-file org-filename)))
      ((file-exists-p el-filename) (load el-filename)))))
 
-(load-custom-file "~/.emacs.d/orginit.org")
+(load-custom-file (expand-file-name "orginit.org" user-emacs-directory))
 

@@ -43,7 +43,7 @@
     (when (boundp 'ringawho/config)
       (plist-get ringawho/config key)))
 
-  (load-custom-file "~/.emacs.d/custom-before.org")
+  (load-custom-file (expand-file-name "custom-before.org" user-emacs-directory))
 #+end_src
 
 * OS
@@ -398,7 +398,8 @@ When ~org-hide-emphasis-markers~ turned on, ~org-appear~ temporarily shows the e
              (org-src-tab-acts-natively t)
              (org-src-window-setup 'current-window)
              (org-agenda-window-setup 'current-window)
-             (org-clock-sound "~/.emacs.d/org-clock.mp3")
+             (org-clock-sound
+              (expand-file-name "org-clock.mp3" user-emacs-directory))
              (org-refile-targets '((nil . (:maxlevel . 2))))
              (org-refile-use-outline-path t)
              (org-outline-path-complete-in-steps nil))
@@ -546,7 +547,7 @@ Now use ivy
 #+begin_src emacs-lisp
   (use-package lsp-bridge
     :demand t
-    :load-path "~/.emacs.d/site-lisp/lsp-bridge"
+    :load-path "site-lisp/lsp-bridge"
     :init
     (use-package epc           :defer t)
     (use-package posframe      :defer t)
@@ -622,7 +623,8 @@ Now use ivy
     :custom ((lsp-diagnostics-provider :none)
              (lsp-modeline-code-actions-enable nil)))
 
-  (setq lsp-java-server-install-dir "~/.emacs.d/java-lanugage-server")
+  (setq lsp-java-server-install-dir
+        (expand-file-name "java-lanugage-server" user-emacs-directory))
 
   (unless (file-exists-p lsp-java-server-install-dir)
     (make-directory lsp-java-server-install-dir))
@@ -970,7 +972,7 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
 ** Auto Save
 #+begin_src emacs-lisp
   (use-package auto-save
-    :load-path "~/.emacs.d/site-lisp/auto-save"
+    :load-path "site-lisp/auto-save"
     :custom ((auto-save-idle 3)
              (auto-save-silent t))
     :config (auto-save-enable))
@@ -981,7 +983,7 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
   (use-package eaf
     :defer t
     :demand t
-    :load-path "~/.emacs.d/site-lisp/emacs-application-framework")
+    :load-path "site-lisp/emacs-application-framework")
 #+end_src
 
 * Build-In Packages Setup
@@ -1149,6 +1151,6 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
 #+begin_src emacs-lisp
   (setq custom-file (expand-file-name "custom.el" user-emacs-directory))
 
-  (load-custom-file "~/.emacs.d/custom.org")
+  (load-custom-file (expand-file-name "custom.org" user-emacs-directory))
 #+end_src
 
