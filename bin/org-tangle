@@ -9,8 +9,6 @@
        (el-whole-path (expand-file-name
                        (concat (file-name-sans-extension org-filename) ".el")
                        user-emacs-directory)))
-  (princ org-whole-path)
-  (princ el-whole-path)
   (org-babel-tangle-file org-whole-path
                          el-whole-path
                          "emacs-lisp"))
