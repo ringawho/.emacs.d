@@ -6,8 +6,9 @@
 #+end_src
 
 * Package Manager
-** Basic package setup
-#+begin_src emacs-lisp
+** Basic package setup (Not Used)
+Replace ~stragight.el~ with ~package.el~.
+#+begin_src emacs-lisp :tangle no
   (require 'package)
   (setq package-enable-at-startup nil)
   ;; (add-to-list 'package-archives '("gnu"   . "https://elpa.emacs-china.org/gnu/"))
@@ -20,6 +21,12 @@
 
 ** Use-package
 #+begin_src emacs-lisp
+  (straight-use-package 'use-package)
+  (setq straight-use-package-by-default t)
+#+end_src
+
+Use ~package.el~ install ~~use-package~.
+#+begin_src emacs-lisp :tangle no
   (unless (package-installed-p 'use-package)
     (package-refresh-contents)
     (package-install 'use-package))
@@ -390,7 +397,7 @@ When ~org-hide-emphasis-markers~ turned on, ~org-appear~ temporarily shows the e
 ** Others
 #+begin_src emacs-lisp
   (use-package org
-    :ensure nil
+    :straight (:type built-in)
     :custom ((org-startup-folded t)
              (org-ellipsis " ↩")
              (org-catch-invisible-edits 'error)
@@ -482,11 +489,13 @@ Now use ivy
 ** Vertico
 #+begin_src emacs-lisp
   (use-package vertico
+    :straight (vertico :files (:defaults "extensions/*")
+                       :includes (vertico-directory))
     :hook (after-init . vertico-mode)
     :custom (vertico-cycle t))
   (use-package vertico-directory
     :after vertico
-    :ensure nil
+    :straight nil
     :bind (:map vertico-map
                 ("RET" . vertico-directory-enter)
                 ("DEL" . vertico-directory-delete-char)
@@ -547,6 +556,7 @@ Now use ivy
 #+begin_src emacs-lisp
   (use-package lsp-bridge
     :demand t
+    :straight nil
     :load-path "site-lisp/lsp-bridge"
     :init
     (use-package epc           :defer t)
@@ -898,7 +908,6 @@ Performance issue when edit large file.
 ** Elfeed
 #+begin_src emacs-lisp
   (use-package elfeed
-    :ensure t
     :bind ("C-x w" . elfeed))
 #+end_src
 
@@ -972,6 +981,7 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
 ** Auto Save
 #+begin_src emacs-lisp
   (use-package auto-save
+    :straight nil
     :load-path "site-lisp/auto-save"
     :custom ((auto-save-idle 3)
              (auto-save-silent t))
@@ -981,6 +991,7 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
 ** Eaf
 #+begin_src emacs-lisp
   (use-package eaf
+    :straight nil
     :defer t
     :demand t
     :load-path "site-lisp/emacs-application-framework")
