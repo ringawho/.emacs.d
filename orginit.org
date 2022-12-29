@@ -44,6 +44,7 @@ Use ~package.el~ install ~~use-package~.
     :config (quelpa-use-package-activate-advice))
   (require 'quelpa-use-package)
 #+end_src
+
 * Early custom
 #+begin_src emacs-lisp
   (defun ringawho/get-config (key)
@@ -225,6 +226,7 @@ It will install fonts, but on Windows, it just download it. You should be instal
 
     (global-set-key (kbd "M-h") 'ns-do-hide-emacs)
     (use-package org
+      :straight (:type built-in)
       :config (define-key org-mode-map (kbd "M-h") nil))
 
     (setq mouse-wheel-tilt-scroll t)
@@ -269,6 +271,12 @@ It will install fonts, but on Windows, it just download it. You should be instal
 #+end_src
 
 * Org Mode Setup
+** Declare Org Mode Built-in
+#+begin_src emacs-lisp
+  (use-package org
+    :straight (:type built-in))
+#+end_src
+
 ** Org Superstar
 #+begin_src emacs-lisp
   (use-package org-superstar
@@ -555,6 +563,7 @@ Now use ivy
 ** lsp-bridge
 #+begin_src emacs-lisp
   (use-package lsp-bridge
+    :after yasnippet
     :demand t
     :straight nil
     :load-path "site-lisp/lsp-bridge"
@@ -723,7 +732,6 @@ Now use ivy
 ** Yasnippet
 #+begin_src emacs-lisp
   (use-package yasnippet
-    :defer 3
     :diminish yas-minor-mode
     :config (yas-global-mode 1))
 
