@@ -63,6 +63,7 @@ Use ~package.el~ install ~~use-package~.
 #+end_src
 
 * Interface Tweaks
+** Basic setup
 #+begin_src emacs-lisp
   (setq inhibit-startup-message t)
   (tool-bar-mode 0)
@@ -177,6 +178,26 @@ It will install fonts, but on Windows, it just download it. You should be instal
   (when *is-mac*
     (use-package ns-auto-titlebar
       :config (ns-auto-titlebar-mode)))
+#+end_src
+
+** Show Trailing Whitespace
+#+begin_src emacs-lisp
+  (setq whitespace-style '(face trailing))
+  (add-hook 'prog-mode-hook 'whitespace-mode)
+  (add-hook 'org-mode-hook 'whitespace-mode)
+#+end_src
+
+(Not Used)
+#+begin_src emacs-lisp :tangle no
+  (setq-default show-trailing-whitespace t)
+  (rx-define special
+    (seq line-start (0+ " ") "*" (0+ not-newline) "*"))
+  (defun ringawho/not-show-whitespace-in-special-buffer (f)
+    (let ((b (window-buffer (frame-selected-window f))))
+      (when (or (buffer-local-value 'buffer-read-only b)
+                (string-match (rx special) (buffer-name b)))
+        (setq show-trailing-whitespace nil))))
+  (add-hook 'window-buffer-change-functions #'ringawho/not-show-whitespace-in-special-buffer)
 #+end_src
 
 * Basic Setup
@@ -658,6 +679,30 @@ Now use ivy
                               "--stdio"))))
 #+end_src
 
+* Build-In Packages Setup
+** Ibuffer
+#+begin_src emacs-lisp
+  (defalias 'list-buffers 'ibuffer)	; or ibuffer-other-window
+#+end_src
+** recentf
+#+begin_src emacs-lisp
+  (use-package recentf
+    :config (progn
+              (add-to-list 'recentf-exclude "loaddefs.el")
+              (add-to-list 'recentf-exclude ".*autoloads.el")
+              (add-to-list 'recentf-exclude "bookmarks")
+              (recentf-mode)))
+#+end_src
+** dired
+#+begin_src emacs-lisp
+  (put 'dired-find-alternate-file 'disabled nil)
+#+end_src
+
+** JSX
+#+begin_src emacs-lisp
+  (setq js-jsx-syntax t)
+#+end_src
+
 * Packages
 ** Try (Not Used)
 Now try package use straight-use-package, write in config file to use package permanently.
@@ -996,31 +1041,7 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
     :load-path "site-lisp/emacs-application-framework")
 #+end_src
 
-* Build-In Packages Setup
-** Ibuffer
-#+begin_src emacs-lisp
-  (defalias 'list-buffers 'ibuffer)	; or ibuffer-other-window
-#+end_src
-** recentf
-#+begin_src emacs-lisp
-  (use-package recentf
-    :config (progn
-              (add-to-list 'recentf-exclude "loaddefs.el")
-              (add-to-list 'recentf-exclude ".*autoloads.el")
-              (add-to-list 'recentf-exclude "bookmarks")
-              (recentf-mode)))
-#+end_src
-** dired
-#+begin_src emacs-lisp
-  (put 'dired-find-alternate-file 'disabled nil)
-#+end_src
-
-** JSX
-#+begin_src emacs-lisp
-  (setq js-jsx-syntax t)
-#+end_src
-
-* Scheme (Not Used)
+** Scheme (Not Used)
 #+begin_src emacs-lisp :tangle no
   (use-package geiser
     :config (progn
@@ -1028,27 +1049,7 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
               (setq geiser-mode-start-repl-p t)))
 #+end_src
 
-* Show Trailing Whitespace
-#+begin_src emacs-lisp
-  (setq whitespace-style '(face trailing))
-  (add-hook 'prog-mode-hook 'whitespace-mode)
-  (add-hook 'org-mode-hook 'whitespace-mode)
-#+end_src
-
-(Not Used)
-#+begin_src emacs-lisp :tangle no
-  (setq-default show-trailing-whitespace t)
-  (rx-define special
-    (seq line-start (0+ " ") "*" (0+ not-newline) "*"))
-  (defun ringawho/not-show-whitespace-in-special-buffer (f)
-    (let ((b (window-buffer (frame-selected-window f))))
-      (when (or (buffer-local-value 'buffer-read-only b)
-                (string-match (rx special) (buffer-name b)))
-        (setq show-trailing-whitespace nil))))
-  (add-hook 'window-buffer-change-functions #'ringawho/not-show-whitespace-in-special-buffer)
-#+end_src
-
-* Run Code Online (Not Used)
+** Run Code Online (Not Used)
 #+begin_src emacs-lisp :tangle no
   (use-package request)
 
