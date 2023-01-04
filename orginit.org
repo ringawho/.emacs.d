@@ -659,8 +659,9 @@ Now use ivy
 #+end_src
 
 * Packages
-** Try
-#+begin_src emacs-lisp
+** Try (Not Used)
+Now try package use straight-use-package, write in config file to use package permanently.
+#+begin_src emacs-lisp :tangle no
   (use-package try
     :defer t)
 #+end_src
