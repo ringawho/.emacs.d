@@ -413,6 +413,30 @@ When ~org-hide-emphasis-markers~ turned on, ~org-appear~ temporarily shows the e
             #'ringawho/org-add-electric-pairs)
 #+end_src
 
+** Org pretty
+#+begin_src emacs-lisp
+  (defvar ringawho/org-checkbox-pretty-alist
+    '((?X . "☑")
+      (?- . #("□–" 0 2 (composition ((2)))))
+      (?\s . "□"))
+    "Pretty org checkbox mapping rule.")
+
+  (defun ringawho/org-checkbox-pretty ()
+    "Prettify org checkbox."
+    (let ((beg (match-beginning 0))
+          (end (match-end 0))
+          (status-char (char-after (1+ (match-beginning 1)))))
+      (put-text-property
+       beg end 'display
+       (alist-get status-char ringawho/org-checkbox-pretty-alist))))
+
+  (when (ringawho/get-config :org-checkbox-pretty)
+    (font-lock-add-keywords
+     'org-mode
+     '(("^[ \t]*\\(?:[-+*]\\|[0-9]+[.)]\\)[ \t]+\\(\\[[ X-]\\]\\)"
+        (0 (ringawho/org-checkbox-pretty))))))
+#+end_src
+
 ** Others
 #+begin_src emacs-lisp
   (use-package org
@@ -789,9 +813,13 @@ Now try package use straight-use-package, write in config file to use package pe
 ** Perspective
 #+begin_src emacs-lisp
   (use-package perspective
-    :after (consult)
-    :init (persp-mode)
+    :after consult
+    :init
+    (unless (and (boundp 'persp-mode-prefix-key)
+                 persp-mode-prefix-key)
+      (setq persp-mode-prefix-key "x"))
     :config
+    (persp-mode)
     (consult-customize consult--source-buffer :hidden t :default nil)
     (add-to-list 'consult-buffer-sources persp-consult-source))
 #+end_src
