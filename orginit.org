@@ -914,7 +914,8 @@ Performance issue when edit large file.
 ** Magit
 #+begin_src emacs-lisp
   (use-package magit
-    :defer t)
+    :defer t
+    :custom (magit-branch-read-upstream-first 'fallback))
 #+end_src
 
 ** Helpful
@@ -1002,6 +1003,7 @@ Performance issue when edit large file.
   (use-package diff-hl
     :hook ((magit-pre-refresh . diff-hl-magit-pre-refresh)
            (magit-post-refresh . diff-hl-magit-post-refresh))
+    :custom (diff-hl-show-staged-changes nil)
     :config (progn
               (global-diff-hl-mode)
               (diff-hl-margin-mode)))
