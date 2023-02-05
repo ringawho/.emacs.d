@@ -956,6 +956,22 @@ Performance issue when edit large file.
 
 ** Hydra
 #+begin_src emacs-lisp
+  (use-package pretty-hydra
+    :config
+    (pretty-hydra-define hydra-move (:hint nil :foreign-keys warn :quit-key "q")
+      ("Move"
+       (("n" next-line)
+        ("p" previous-line)
+        ("b" backward-char)
+        ("f" forward-char))
+       "Mark"
+       (("m" set-mark-command)
+        ("x" exchange-point-and-mark)
+        ("w" kill-ring-save))))
+    :bind ("C-c n" . hydra-move/body))
+#+end_src
+
+#+begin_src emacs-lisp :tangle no
   (use-package hydra
     :config
     (defhydra hydra-move (:hint nil :foreign-keys warn)
