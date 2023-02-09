@@ -919,7 +919,7 @@ Performance issue when edit large file.
 #+end_src
 
 ** Helpful
-#+begin_src emacs-lisp :tangle no
+#+begin_src emacs-lisp
   (use-package helpful
     :bind (([remap describe-function] . helpful-function)
            ([remap describe-command] . helpful-command)
@@ -1008,12 +1008,6 @@ Performance issue when edit large file.
     :custom ((dired-subtree-use-backgrounds nil)))
 #+end_src
 
-** Dimmer
-#+begin_src emacs-lisp
-  (use-package dimmer
-    :hook (after-init . dimmer-mode))
-#+end_src
-
 ** Diff-hl
 #+begin_src emacs-lisp
   (use-package diff-hl
@@ -1023,6 +1017,12 @@ Performance issue when edit large file.
     :config (progn
               (global-diff-hl-mode)
               (diff-hl-margin-mode)))
+#+end_src
+
+** Dimmer (Not Used)
+#+begin_src emacs-lisp :tangle no
+  (use-package dimmer
+    :hook (after-init . dimmer-mode))
 #+end_src
 
 ** Ripgrep (Not Used)
