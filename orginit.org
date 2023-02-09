@@ -968,7 +968,7 @@ Performance issue when edit large file.
        (("m" set-mark-command)
         ("x" exchange-point-and-mark)
         ("w" kill-ring-save))))
-    :bind ("C-c n" . hydra-move/body))
+    :bind ("C-c m" . hydra-move/body))
 #+end_src
 
 #+begin_src emacs-lisp :tangle no
