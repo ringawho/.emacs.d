@@ -561,7 +561,9 @@ Now use ivy
     :bind (("C-x b" . consult-buffer)
            ("C-s" . (lambda ()
                       (interactive)
-                      (if (and (ringawho/get-config :consult-line-use-ripgrep)
+                      (if (and (natnump (ringawho/get-config :consult-line-use-ripgrep-max-line))
+                               (>= (count-lines (point-min) (point-max))
+                                   (ringawho/get-config :consult-line-use-ripgrep-max-line))
                                buffer-file-name)
                           (let ((consult-project-function (lambda (_) nil))
                                 (consult-ripgrep-args
@@ -580,12 +582,17 @@ Now use ivy
                             (consult-ripgrep))
                         (consult-line))))
            ("M-y" . consult-yank-from-kill-ring)
+           ("C-S-s" . consult-line-thing-at-point)
            :map minibuffer-local-map
            ("C-r" . consult-history))
     :custom ((completion-in-region-function #'consult-completion-in-region))
     :config (progn
               (consult-customize
-               consult-buffer :preview-key nil)))
+               consult-buffer :preview-key nil)
+              (defalias 'consult-line-thing-at-point 'consult-line)
+              (consult-customize
+               consult-line-thing-at-point
+               :initial (thing-at-point 'symbol))))
 #+end_src
 
 ** Marginalia
@@ -606,6 +613,7 @@ Now use ivy
     (use-package epc           :defer t)
     (use-package posframe      :defer t)
     (use-package markdown-mode :defer t)
+    :custom (lsp-bridge-enable-hover-diagnostic t)
     :config
     (defun lsp-bridge--mode-line-format ()
       "Compose the LSP-bridge's mode-line."
@@ -765,6 +773,7 @@ Now try package use straight-use-package, write in config file to use package pe
   (use-package hungry-delete
     :defer 3
     :diminish
+    :custom (hungry-delete-join-reluctantly t)
     :config (global-hungry-delete-mode 1))
 #+end_src
 
