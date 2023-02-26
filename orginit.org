@@ -614,6 +614,9 @@ Now use ivy
     (use-package posframe      :defer t)
     (use-package markdown-mode :defer t)
     :custom (lsp-bridge-enable-hover-diagnostic t)
+    :bind (("C-7" . lsp-bridge-jump)
+           ("C-8" . lsp-bridge-jump-back)
+           ("C-9" . lsp-bridge-popup-documentation))
     :config
     (defun lsp-bridge--mode-line-format ()
       "Compose the LSP-bridge's mode-line."
@@ -630,6 +633,24 @@ Now use ivy
                           (ringawho/get-config :lsp-bridge-hooks)))
       (add-hook hook (lambda ()
                        (lsp-bridge-mode 1)))))
+#+end_src
+
+#+begin_src emacs-lisp
+  (defun lsp-bridge-jump ()
+    (interactive)
+    (cond
+     ((eq major-mode 'emacs-lisp-mode)
+      (let ((symb (function-called-at-point)))
+        (when symb (find-function symb))))
+     (lsp-bridge-mode (lsp-bridge-find-def))
+     (t (dumb-jump-go))))
+  (defun lsp-bridge-jump-back ()
+    (interactive)
+    (if lsp-bridge-mode
+        (lsp-bridge-find-def-return)
+      (dumb-jump-back)))
+
+  (use-package dumb-jump)
 #+end_src
 
 ** Corfu (Not Used)
