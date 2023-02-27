@@ -971,7 +971,8 @@ Performance issue when edit large file.
     (use-package exec-path-from-shell
       :config
       (setq exec-path-from-shell-arguments '("-l"))
-      (exec-path-from-shell-initialize)))
+      (when (ringawho/get-config :init-env-path)
+        (exec-path-from-shell-initialize))))
 #+end_src
 
 ** Nswbuff
