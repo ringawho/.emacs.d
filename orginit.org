@@ -22,7 +22,8 @@ Replace ~stragight.el~ with ~package.el~.
 ** Use-package
 #+begin_src emacs-lisp
   (straight-use-package 'use-package)
-  (setq straight-use-package-by-default t)
+  (setq straight-use-package-by-default t
+        use-package-expand-minimally t)
 #+end_src
 
 Use ~package.el~ install ~~use-package~.
