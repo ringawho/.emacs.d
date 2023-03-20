@@ -831,6 +831,27 @@ Now try package use straight-use-package, write in config file to use package pe
     :defer 3)
 #+end_src
 
+** Markmacro
+#+begin_src emacs-lisp
+  (use-package markmacro
+    :straight nil
+    :load-path "site-lisp/markmacro"
+    :after hydra
+    :bind (("C-c r w" . markmacro-mark-words)
+           ("C-c r l" . markmacro-mark-lines)
+           ("C-c r i" . markmacro-mark-imenus)
+           ("C-c r c" . markmacro-rect-mark-columns)
+           ("C-c r s" . markmacro-rect-mark-symbols)
+           ("C-c r a" . markmacro-apply-all)
+           ("C-c r e" . markmacro-apply-all-except-first)
+           ("C-c r S" . markmacro-rect-set)
+           ("C-c r d" . markmacro-rect-delete)
+           ("C-c r r" . markmacro-rect-replace)
+           ("C-c r I" . markmacro-rect-insert)
+           ("C-c r ," . markmacro-secondary-region-set)
+           ("C-c r m" . markmacro-secondary-region-mark-cursors)))
+#+end_src
+
 ** Winner-mode, Ace Window
 #+begin_src emacs-lisp
   (winner-mode 1)
