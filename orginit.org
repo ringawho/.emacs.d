@@ -202,6 +202,23 @@ It will install fonts, but on Windows, it just download it. You should be instal
   (add-hook 'window-buffer-change-functions #'ringawho/not-show-whitespace-in-special-buffer)
 #+end_src
 
+** Scratch Message
+#+begin_src emacs-lisp
+  (setq-default initial-scratch-message
+                (or
+                 (ringawho/get-config :custom-scratch-message)
+                 (concat
+                  ";;  _______  _______  _______  _______  _______\n"
+                  ";; (  ____ \\(       )(  ___  )(  ____ \\(  ____ \\\n"
+                  ";; | (    \\/| () () || (   ) || (    \\/| (    \\/\n"
+                  ";; | (__    | || || || (___) || |      | (_____\n"
+                  ";; |  __)   | |(_)| ||  ___  || |      (_____  )\n"
+                  ";; | (      | |   | || (   ) || |            ) |\n"
+                  ";; | (____/\\| )   ( || )   ( || (____/\\/\\____) |\n"
+                  ";; (_______/|/     \\||/     \\|(_______/\\_______)\n"
+                  "\n")))
+#+end_src
+
 * Basic Setup
 ** Coding System
 #+begin_src emacs-lisp
