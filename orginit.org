@@ -49,9 +49,10 @@ Use ~package.el~ install ~~use-package~.
 
 * Early custom
 #+begin_src emacs-lisp
-  (defun ringawho/get-config (key)
-    (when (boundp 'ringawho/config)
-      (plist-get ringawho/config key)))
+  (defun ringawho/get-config (key &optional default)
+    (if (boundp 'ringawho/config)
+        (plist-get ringawho/config key)
+      default))
 
   (load-custom-file (expand-file-name "custom-before.org" user-emacs-directory))
 #+end_src
@@ -318,19 +319,41 @@ It will install fonts, but on Windows, it just download it. You should be instal
 ** Org Sticky Header
 #+begin_src emacs-lisp
   (defun ringawho/sticky-header-content ()
-    (concat ">>>  "
-            (mapconcat 'identity
-                       (condition-case nil
-                           (org-get-outline-path t)
-                         (error nil))
-                       " => ")))
+    (let ((path-separator (ringawho/get-config :org-header-path-separator
+                                               '(">>>  " . " => "))))
+      (concat (car path-separator)
+              (mapconcat 'identity
+                         (condition-case nil
+                             (org-get-outline-path t)
+                           (error nil))
+                         (cdr path-separator)))))
 
-  (use-package org-sticky-header
-    :defer t
-    :hook (org-mode . org-sticky-header-mode)
-    :config (advice-add 'org-sticky-header--fetch-stickyline
-                        :override
-                        #'ringawho/sticky-header-content))
+  ;; copy from org-sticky-header-mode
+  (define-minor-mode ringawho/org-sticky-header-mode
+    "Minor mode to show the current Org heading in the header line.
+  With prefix argument ARG, turn on if positive, otherwise off.
+  Return non-nil if the minor mode is enabled."
+    :group 'org
+    (let ((sticky-header-line-format '(:eval (ringawho/sticky-header-content))))
+      (if ringawho/org-sticky-header-mode
+          (progn
+            (when (and (local-variable-p 'header-line-format (current-buffer))
+                       (not (eq header-line-format sticky-header-line-format)))
+              ;; Save previous buffer local value of header line format.
+              (set (make-local-variable 'org-sticky-header-old-hlf)
+                   header-line-format))
+            ;; Enable the mode
+            (setq header-line-format sticky-header-line-format))
+        ;; Disable mode
+        (when (eq header-line-format sticky-header-line-format)
+          ;; Restore previous buffer local value of header line format if
+          ;; the current one is the sticky func one.
+          (kill-local-variable 'header-line-format)
+          (when (local-variable-p 'org-sticky-header-old-hlf (current-buffer))
+            (setq header-line-format org-sticky-header-old-hlf)
+            (kill-local-variable 'org-sticky-header-old-hlf))))))
+
+  (add-hook 'org-mode-hook 'ringawho/org-sticky-header-mode)
 #+end_src
 
 ** Org Image
