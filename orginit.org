@@ -50,7 +50,8 @@ Use ~package.el~ install ~~use-package~.
 * Early custom
 #+begin_src emacs-lisp
   (defun ringawho/get-config (key &optional default)
-    (if (boundp 'ringawho/config)
+    (if (and (boundp 'ringawho/config)
+             (plist-member ringawho/config key))
         (plist-get ringawho/config key)
       default))
 
@@ -497,11 +498,6 @@ When ~org-hide-emphasis-markers~ turned on, ~org-appear~ temporarily shows the e
              (org-outline-path-complete-in-steps nil))
     :hook (org-mode . org-indent-mode)
     :config
-    (setq org-emphasis-alist
-          (cons '("*" (:weight bold :foreground "#EE9D6B"))
-                org-emphasis-alist))
-    (set-face-attribute 'org-block-begin-line nil :foreground "#666666")
-    (set-face-attribute 'org-block-end-line nil :foreground "#505050")
     (add-to-list 'org-structure-template-alist
                  '("el" . "src emacs-lisp")))
 #+end_src
