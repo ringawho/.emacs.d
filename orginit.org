@@ -778,6 +778,7 @@ Now use ivy
 #+begin_src emacs-lisp
   (defalias 'list-buffers 'ibuffer)	; or ibuffer-other-window
 #+end_src
+
 ** recentf
 #+begin_src emacs-lisp
   (use-package recentf
@@ -787,6 +788,7 @@ Now use ivy
               (add-to-list 'recentf-exclude "bookmarks")
               (recentf-mode)))
 #+end_src
+
 ** dired
 #+begin_src emacs-lisp
   (put 'dired-find-alternate-file 'disabled nil)
@@ -803,6 +805,7 @@ Now use ivy
   (bind-key "C-p" #'isearch-repeat-backward 'isearch-mode-map)
   (bind-key "<down>" #'isearch-repeat-forward 'isearch-mode-map)
   (bind-key "<up>" #'isearch-repeat-backward 'isearch-mode-map)
+  (setq isearch-lazy-count t)
 #+end_src
 
 * Packages
