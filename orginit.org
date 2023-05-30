@@ -805,7 +805,9 @@ Now use ivy
   (bind-key "C-p" #'isearch-repeat-backward 'isearch-mode-map)
   (bind-key "<down>" #'isearch-repeat-forward 'isearch-mode-map)
   (bind-key "<up>" #'isearch-repeat-backward 'isearch-mode-map)
-  (setq isearch-lazy-count t)
+  (setq isearch-lazy-count t
+        isearch-wrap-pause 'no
+        isearch-repeat-on-direction-change t)
 #+end_src
 
 * Packages
@@ -1191,6 +1193,13 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
     :load-path "site-lisp/emacs-application-framework")
 #+end_src
 
+** Embark
+#+begin_src emacs-lisp
+  (use-package embark
+    :bind ("C-." . embark-act))
+  (use-package embark-consult
+    :after embark)
+#+end_src
 ** Scheme (Not Used)
 #+begin_src emacs-lisp :tangle no
   (use-package geiser
