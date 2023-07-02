@@ -427,6 +427,27 @@ Use powershell, only avaliable on Windows
                           org-agenda-prefix-format))))
 #+end_src
 
+** Org Agenda to Appt
+#+begin_src emacs-lisp
+  (when (ringawho/get-config :org-agenda-appt t)
+    (appt-activate 1)
+    (run-at-time nil 900 'org-agenda-to-appt)
+    (add-hook 'org-agenda-finalize-hook 'org-agenda-to-appt)
+    (setq appt-message-warning-time 15
+          appt-display-interval 5)
+    (defun ringawho/appt-org-notify (min-to-app current-time appt-msg)
+      "Appt notify (use org-notify)."
+      (or (listp min-to-app)
+          (setq min-to-app (list min-to-app)
+                appt-msg (list appt-msg)))
+      (dotimes (i (length min-to-app))
+        (org-notify (format (ringawho/get-config :org-agenda-appt-msg
+                                                 "[%s min]: %s")
+                            (nth i min-to-app)
+                            (nth i appt-msg)))))
+    (advice-add 'appt-disp-window :before #'ringawho/appt-org-notify))
+#+end_src
+
 ** Org Capture
 #+begin_src emacs-lisp
   (global-set-key (kbd "C-c c") 'org-capture)
