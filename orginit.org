@@ -430,6 +430,7 @@ Use powershell, only avaliable on Windows
 ** Org Agenda to Appt
 #+begin_src emacs-lisp
   (when (ringawho/get-config :org-agenda-appt t)
+    (require 'org-clock)
     (appt-activate 1)
     (run-at-time nil 900 'org-agenda-to-appt)
     (add-hook 'org-agenda-finalize-hook 'org-agenda-to-appt)
