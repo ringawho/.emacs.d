@@ -444,7 +444,8 @@ Use powershell, only avaliable on Windows
         (org-notify (format (ringawho/get-config :org-agenda-appt-msg
                                                  "[%s min]: %s")
                             (nth i min-to-app)
-                            (nth i appt-msg)))))
+                            (nth i appt-msg))
+                    org-clock-sound)))
     (advice-add 'appt-disp-window :before #'ringawho/appt-org-notify))
 #+end_src
 
@@ -1221,6 +1222,7 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
   (use-package embark-consult
     :after embark)
 #+end_src
+
 ** Scheme (Not Used)
 #+begin_src emacs-lisp :tangle no
   (use-package geiser
