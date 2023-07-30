@@ -157,6 +157,17 @@ It will install fonts, but on Windows, it just download it. You should be instal
              (doom-modeline-project-detection 'project)))
 #+end_src
 
+** All the icons
+Dired and ibuffer use all-the-icons
+#+begin_src emacs-lisp
+  (when (ringawho/get-config :dired-icons t)
+    (use-package all-the-icons-dired
+      :hook (dired-mode . all-the-icons-dired-mode)) )
+  (when (ringawho/get-config :ibuffer-icons t)
+    (use-package all-the-icons-ibuffer
+      :hook (ibuffer-mode . all-the-icons-ibuffer-mode)))
+#+end_src
+
 ** Line And Column Number
 #+begin_src emacs-lisp
   (column-number-mode t)
@@ -814,6 +825,18 @@ Now use ivy
 
 ** dired
 #+begin_src emacs-lisp
+  (defmacro ringawho/rx-mode-name (mode-regexp)
+    `(lambda (buffer &rest optional)
+       (with-current-buffer buffer
+         (string-match ,mode-regexp mode-name))))
+  (when (ringawho/get-config :dired-display-buffer-rule t)
+    (add-to-list 'display-buffer-alist
+                 `(,(ringawho/rx-mode-name "Dired")
+                   display-buffer-in-side-window
+                   (side . left)
+                   (window-width . 0.25)))
+    (add-hook 'dired-mode-hook
+              (lambda () (dired-hide-details-mode))))
   (put 'dired-find-alternate-file 'disabled nil)
 #+end_src
 
