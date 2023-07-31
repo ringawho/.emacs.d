@@ -825,15 +825,15 @@ Now use ivy
 
 ** dired
 #+begin_src emacs-lisp
-  (defmacro ringawho/rx-mode-name (mode-regexp)
+  (defmacro ringawho/rx-mode-name (mode)
     `(lambda (buffer &rest optional)
        (with-current-buffer buffer
-         (string-match ,mode-regexp mode-name))))
+         (derived-mode-p ,mode))))
   (when (ringawho/get-config :dired-display-buffer-rule t)
     (add-to-list 'display-buffer-alist
-                 `(,(ringawho/rx-mode-name "Dired")
-                   display-buffer-in-side-window
-                   (side . left)
+                 `(,(ringawho/rx-mode-name 'dired-mode)
+                   display-buffer-in-direction
+                   (direction . left)
                    (window-width . 0.25)))
     (add-hook 'dired-mode-hook
               (lambda () (dired-hide-details-mode))))
