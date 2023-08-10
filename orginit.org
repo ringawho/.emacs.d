@@ -162,9 +162,11 @@ Dired and ibuffer use all-the-icons
 #+begin_src emacs-lisp
   (when (ringawho/get-config :dired-icons t)
     (use-package all-the-icons-dired
+      :defer t
       :hook (dired-mode . all-the-icons-dired-mode)) )
   (when (ringawho/get-config :ibuffer-icons t)
     (use-package all-the-icons-ibuffer
+      :defer t
       :hook (ibuffer-mode . all-the-icons-ibuffer-mode)))
 #+end_src
 
@@ -414,6 +416,7 @@ Use powershell, only avaliable on Windows
 ** Olivetti
 #+begin_src emacs-lisp
   (use-package olivetti
+    :defer t
     :hook (org-mode . olivetti-mode)
     :custom ((olivetti-body-width 0.8)))
 #+end_src
@@ -470,6 +473,7 @@ Use powershell, only avaliable on Windows
 When ~org-hide-emphasis-markers~ turned on, ~org-appear~ temporarily shows the emphasis markers when you place cursor of these text.
 #+begin_src emacs-lisp
   (use-package org-appear
+    :defer t
     :hook (org-mode . org-appear-mode)
     :custom (org-appear-autolinks t))
 #+end_src
@@ -688,7 +692,8 @@ Now use ivy
     (use-package epc           :defer t)
     (use-package posframe      :defer t)
     (use-package markdown-mode :defer t)
-    :custom (lsp-bridge-enable-hover-diagnostic t)
+    :custom ((lsp-bridge-enable-hover-diagnostic t)
+             (acm-enable-yas nil))
     :bind (("C-7" . lsp-bridge-jump)
            ("C-8" . lsp-bridge-jump-back)
            ("C-9" . lsp-bridge-popup-documentation))
@@ -867,7 +872,6 @@ Now try package use straight-use-package, write in config file to use package pe
 ** Which-Key
 #+begin_src emacs-lisp
   (use-package which-key
-    :defer 3
     :diminish
     :config (which-key-mode))
 #+end_src
@@ -932,6 +936,7 @@ Now try package use straight-use-package, write in config file to use package pe
 ** Markmacro
 #+begin_src emacs-lisp
   (use-package markmacro
+    :defer t
     :straight nil
     :load-path "site-lisp/markmacro"
     :after hydra
@@ -955,7 +960,7 @@ Now try package use straight-use-package, write in config file to use package pe
   (winner-mode 1)
 
   (use-package ace-window
-    :defer 3
+    :defer t
     :bind ([remap other-window] . ace-window)
     :custom-face (aw-leading-char-face
                   ((t (:inherit ace-jump-face-background :height 3.0)))))
@@ -1004,6 +1009,7 @@ Now try package use straight-use-package, write in config file to use package pe
 ** Ibuffer-project
 #+begin_src emacs-lisp
   (use-package ibuffer-project
+    :defer t
     :custom (ibuffer-project-root-functions
              '((ibuffer-project-project-root . "Project")))
     :hook (ibuffer . (lambda ()
@@ -1026,10 +1032,11 @@ Now try package use straight-use-package, write in config file to use package pe
   (use-package page-break-lines
     :diminish
     :custom ((page-break-lines-char ?∞))
-    :config (progn (global-page-break-lines-mode)
-                   (advice-add 'page-break-lines--update-display-table
-                               :before
-                               #'set-page-break-lines-max-width)))
+    :config
+    (global-page-break-lines-mode)
+    (advice-add 'page-break-lines--update-display-table
+                :before
+                #'set-page-break-lines-max-width))
 #+end_src
 
 ** unicad
@@ -1072,6 +1079,7 @@ Performance issue when edit large file.
 ** Helpful
 #+begin_src emacs-lisp
   (use-package helpful
+    :defer t
     :bind (([remap describe-function] . helpful-function)
            ([remap describe-command] . helpful-command)
            ([remap describe-variable] . helpful-variable)
@@ -1149,6 +1157,7 @@ Performance issue when edit large file.
 ** Elfeed
 #+begin_src emacs-lisp
   (use-package elfeed
+    :defer t
     :bind ("C-x w" . elfeed))
 #+end_src
 
@@ -1242,6 +1251,7 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
 ** Embark
 #+begin_src emacs-lisp
   (use-package embark
+    :defer t
     :bind ("C-." . embark-act))
   (use-package embark-consult
     :after embark)

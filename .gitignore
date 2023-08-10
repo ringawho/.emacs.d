@@ -11,6 +11,8 @@
 /eln-cache
 /rime
 /straight
+/org-persist
+/url
 custom-before.el
 custom-before.org
 custom.el
@@ -26,6 +28,7 @@ projects
 network-security.data
 
 bookmarks
+templates
 
 .dap-breakpoints
 .org-id-locations
