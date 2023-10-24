@@ -13,6 +13,7 @@
 /straight
 /org-persist
 /url
+/tree-sitter
 custom-before.el
 custom-before.org
 custom.el

@@ -308,8 +308,9 @@ Dired and ibuffer use all-the-icons
     (setq mouse-wheel-scroll-amount '(1 ((shift) . 5) ((control . text-scale)))
           mouse-wheel-progressive-speed nil))
   (setq scroll-step 1
-        scroll-margin 0
-        scroll-conservatively 10000)
+        scroll-margin 1
+        scroll-conservatively 10000
+        scroll-preserve-screen-position 'always)
   ;; The default scroll bar in windows is too wide
   (when *is-windows*
     (set-frame-parameter nil 'scroll-bar-width 13))
@@ -563,7 +564,7 @@ Now use ivy
               (global-set-key (kbd "M-y") 'helm-show-kill-ring)))
 #+end_src
 
-** Swiper Counsel Ivy Avy (Not Used)
+** Swiper Counsel Ivy (Not Used)
 #+begin_src emacs-lisp :tangle no
   (use-package ivy
     :diminish
@@ -598,11 +599,14 @@ Now use ivy
                      (< n-lines 2)))))
     :config (define-key read-expression-map (kbd "C-r") 'counsel-expression-history))
 
+  (use-package ivy-avy)
+#+end_src
+
+** Avy
+#+begin_src emacs-lisp
   (use-package avy
     :defer 3
-    :bind ("M-s" . avy-goto-char))
-
-  (use-package ivy-avy)
+    :bind ("C-:" . avy-goto-char-timer))
 #+end_src
 
 ** Vertico
@@ -1359,6 +1363,7 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
   (global-auto-revert-mode 1)
   (add-hook 'prog-mode-hook (lambda ()
                               (electric-pair-mode 1)))
+  (setq set-mark-command-repeat-pop t)
 
   (defun ringawho/newline-at-end-of-line ()
     (interactive)
