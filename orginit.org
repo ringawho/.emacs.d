@@ -856,10 +856,24 @@ Now use ivy
 
 ** Isearch
 #+begin_src emacs-lisp
-  (bind-key "C-n" #'isearch-repeat-forward 'isearch-mode-map)
-  (bind-key "C-p" #'isearch-repeat-backward 'isearch-mode-map)
-  (bind-key "<down>" #'isearch-repeat-forward 'isearch-mode-map)
-  (bind-key "<up>" #'isearch-repeat-backward 'isearch-mode-map)
+  (defun isearchp-remove-failed-part-or-last-char ()
+    "Remove failed part of search string, or last char if successful.
+  Do nothing if search string is empty to start with."
+    (interactive)
+    (if (equal isearch-string "")
+        (isearch-update)                ; No-op.  Just redisplay prompt.
+      (if isearch-success
+          (isearch-delete-char)
+        (while (isearch-fail-pos) (isearch-pop-state)))
+      (isearch-update)))
+
+  (bind-keys :map isearch-mode-map
+             ("DEL"    . isearchp-remove-failed-part-or-last-char)
+             ("C-n"    . isearch-repeat-forward)
+             ("C-p"    . isearch-repeat-backward)
+             ("<down>" . isearch-repeat-forward)
+             ("<up>"   . isearch-repeat-backward))
+
   (setq isearch-lazy-count t
         isearch-wrap-pause 'no
         isearch-repeat-on-direction-change t)
