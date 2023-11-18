@@ -1095,6 +1095,7 @@ Now try package use straight-use-package, write in config file to use package pe
              maple-explorer-buffer-mode
              maple-explorer-imenu-mode
              maple-explorer-recentf-mode) . hl-line-mode))
+    :custom (maple-explorer-file-show-updir-line nil)
     :config
     (setq maple-explorer-file-display-alist '((side . left) (slot . -1))))
 #+end_src
@@ -1248,11 +1249,10 @@ Performance issue when edit large file.
 #+begin_src emacs-lisp
   (use-package diff-hl
     :hook ((magit-pre-refresh . diff-hl-magit-pre-refresh)
-           (magit-post-refresh . diff-hl-magit-post-refresh))
+           (magit-post-refresh . diff-hl-magit-post-refresh)
+           (prog-mode . diff-hl-mode))
     :custom (diff-hl-show-staged-changes nil)
-    :config (progn
-              (global-diff-hl-mode)
-              (diff-hl-margin-mode)))
+    :config (diff-hl-margin-mode))
 #+end_src
 
 ** Dimmer (Not Used)
