@@ -817,6 +817,41 @@ Now use ivy
 #+end_src
 
 * Build-In Packages Setup
+** Project.el
+#+begin_src emacs-lisp
+  (defvar ringawho/project-flags-file-list
+    (list ".project" "go.mod" "Cargo.toml" "project.clj" "pom.xml" "package.json" "settings.gradle"
+          "Makefile" "README.org" "README.md")
+    "Determined project when folder has those file.")
+
+  (defun ringawho/project-try-local (dir)
+    "Determine if DIR is a non-Git project."
+    (catch 'ret
+      (dolist (current-level ringawho/project-flags-file-list)
+        (when-let ((root (locate-dominating-file dir current-level)))
+          (throw 'ret (cons 'local root))))))
+  (cl-defmethod project-root ((project (head local)))
+    (cdr project))
+  (defun ringawho/project-files (project &optional dirs)
+    (cl-loop for dir in (or dirs (list (project-root project)))
+             nconc
+             (let* ((default-directory dir)
+                    (localdir (file-local-name (expand-file-name dir)))
+                    ;; -H    include hidden file.
+                    ;; -t f  type if file
+                    (command (format "fd -H -t f -0 . %s" localdir)))
+               (project--remote-file-names
+                (sort (split-string (shell-command-to-string command) "\0" t)
+                      #'string<)))))
+  (cl-defmethod project-files ((project (head local)) &optional dirs)
+    "Override `project-files' to use `fd' in local projects."
+    (if (executable-find "fd")
+        (ringawho/project-files project dirs)
+      ;; (error "Cann't find executable file `fd'")
+      (cl-call-next-method)))
+  (setq project-find-functions '(project-try-vc ringawho/project-try-local))
+#+end_src
+
 ** Ibuffer
 #+begin_src emacs-lisp
   (defalias 'list-buffers 'ibuffer)	; or ibuffer-other-window
@@ -941,6 +976,15 @@ Now try package use straight-use-package, write in config file to use package pe
     :defer 3)
 #+end_src
 
+** Symbol Overlay
+#+begin_src emacs-lisp
+  (use-package symbol-overlay
+    :bind (("M-i" . symbol-overlay-put)
+           :map symbol-overlay-map
+           ("M-p" . symbol-overlay-switch-backward)
+           ("M-n" . symbol-overlay-switch-forward)))
+#+end_src
+
 ** Yasnippet
 #+begin_src emacs-lisp
   (use-package yasnippet
@@ -1036,10 +1080,23 @@ Now try package use straight-use-package, write in config file to use package pe
                          (ibuffer-do-sort-by-alphabetic)))))
 #+end_src
 
-** imenu-list
-#+begin_src emacs-lisp
+** imenu-list (Not Used)
+#+begin_src emacs-lisp :tangle no
   (use-package imenu-list
     :defer t)
+#+end_src
+
+** Maple Explorer
+#+begin_src emacs-lisp
+  (use-package maple-explorer
+    :straight (:type git :host github :repo "honmaple/emacs-maple-explorer")
+    :hook ((after-init . maple-explorer-icon-mode)
+           ((maple-explorer-file-mode
+             maple-explorer-buffer-mode
+             maple-explorer-imenu-mode
+             maple-explorer-recentf-mode) . hl-line-mode))
+    :config
+    (setq maple-explorer-file-display-alist '((side . left) (slot . -1))))
 #+end_src
 
 ** Page break lines
@@ -1121,8 +1178,8 @@ Performance issue when edit large file.
         (exec-path-from-shell-initialize))))
 #+end_src
 
-** Nswbuff
-#+begin_src emacs-lisp
+** Nswbuff (Not Used)
+#+begin_src emacs-lisp :tangle no
   (use-package nswbuff
     :bind (("M-`" . nswbuff-switch-to-next-buffer)
            ;; ("C-S-<tab>" . nswbuff-switch-to-previous-buffer)
