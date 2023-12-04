@@ -1251,8 +1251,20 @@ Performance issue when edit large file.
     :hook ((magit-pre-refresh . diff-hl-magit-pre-refresh)
            (magit-post-refresh . diff-hl-magit-post-refresh)
            (prog-mode . diff-hl-mode))
-    :custom (diff-hl-show-staged-changes nil)
-    :config (diff-hl-margin-mode))
+    :custom ((diff-hl-show-staged-changes nil)
+             (diff-hl-draw-borders nil))
+    :custom-face
+    (diff-hl-change ((t (:inherit custom-changed :foreground unspecified :background unspecified))))
+    (diff-hl-insert ((t (:inherit diff-added :background unspecified))))
+    (diff-hl-delete ((t (:inherit diff-removed :background unspecified))))
+    :config
+    (defun my-diff-hl-fringe-bmp-function (_type _pos)
+      "Fringe bitmap function for use as `diff-hl-fringe-bmp-function'."
+      (define-fringe-bitmap 'my-diff-hl-bmp
+        (vector #b11111100)
+        1 8
+        '(center t)))
+    (setq diff-hl-fringe-bmp-function #'my-diff-hl-fringe-bmp-function))
 #+end_src
 
 ** Dimmer (Not Used)
