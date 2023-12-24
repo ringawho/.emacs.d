@@ -857,9 +857,10 @@ Now use ivy
   (defalias 'list-buffers 'ibuffer)	; or ibuffer-other-window
 #+end_src
 
-** recentf
+** Recentf
 #+begin_src emacs-lisp
   (use-package recentf
+    :custom (recentf-max-saved-items 100)
     :config (progn
               (add-to-list 'recentf-exclude "loaddefs.el")
               (add-to-list 'recentf-exclude ".*autoloads.el")
@@ -867,13 +868,13 @@ Now use ivy
               (recentf-mode)))
 #+end_src
 
-** dired
+** Dired
 #+begin_src emacs-lisp
   (defmacro ringawho/rx-mode-name (mode)
     `(lambda (buffer &rest optional)
        (with-current-buffer buffer
          (derived-mode-p ,mode))))
-  (when (ringawho/get-config :dired-display-buffer-rule t)
+  (when (ringawho/get-config :dired-display-buffer-rule nil)
     (add-to-list 'display-buffer-alist
                  `(,(ringawho/rx-mode-name 'dired-mode)
                    display-buffer-in-direction
@@ -912,6 +913,25 @@ Now use ivy
   (setq isearch-lazy-count t
         isearch-wrap-pause 'no
         isearch-repeat-on-direction-change t)
+#+end_src
+
+** Hideshow
+#+begin_src emacs-lisp
+  (defconst hideshow-folded-face
+    '((t (:inherit 'font-lock-comment-face :box t))))
+  (defun hideshow-folded-overlay-fn (ov)
+    (when (eq 'code (overlay-get ov 'hs))
+      (let* ((nlines (count-lines (overlay-start ov)
+                                  (overlay-end ov)))
+             (info (format " ... #%d " nlines)))
+        (overlay-put ov 'display (propertize info 'face hideshow-folded-face)))))
+  (use-package hideshow
+    :straight (:type built-in)
+    :bind
+    (:map hs-minor-mode-map
+          ("C-c TAB" . hs-toggle-hiding))
+    :hook (prog-mode . hs-minor-mode)
+    :custom (hs-set-up-overlay 'hideshow-folded-overlay-fn))
 #+end_src
 
 * Packages
@@ -953,14 +973,6 @@ Now try package use straight-use-package, write in config file to use package pe
     :diminish
     :custom (hungry-delete-join-reluctantly t)
     :config (global-hungry-delete-mode 1))
-#+end_src
-
-** Aggressive Indent
-#+begin_src emacs-lisp
-  (use-package aggressive-indent
-    :defer 3
-    :diminish
-    :hook ((emacs-lisp-mode lisp-mode scheme-mode) . aggressive-indent-mode))
 #+end_src
 
 ** Expand Region
@@ -1138,13 +1150,6 @@ Performance issue when edit large file.
     :config (setq highlight-indent-guides-method 'character))
 #+end_src
 
-** Emmet
-#+begin_src emacs-lisp
-  (use-package emmet-mode
-    :defer t
-    :hook (js-mode . emmet-mode))
-#+end_src
-
 ** Magit
 #+begin_src emacs-lisp
   (use-package magit
@@ -1160,13 +1165,6 @@ Performance issue when edit large file.
            ([remap describe-command] . helpful-command)
            ([remap describe-variable] . helpful-variable)
            ([remap describe-key] . helpful-key)))
-  ;; (use-package helpful
-  ;;   :custom ((counsel-describe-function-function #'helpful-callable)
-  ;;            (setq counsel-describe-variable-function #'helpful-variable))
-  ;;   :bind (([remap describe-function] . counsel-describe-function)
-  ;;          ([remap describe-command] . helpful-command)
-  ;;          ([remap describe-variable] . counsel-describe-variable)
-  ;;          ([remap describe-key] . helpful-key)))
 #+end_src
 
 ** Mac Path
@@ -1446,6 +1444,41 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
                                (format "Error:\n%s\n" (alist-get 'errors data))))))))))
 #+end_src
 
+* Programming
+** Lisp
+*** Aggressive Indent
+#+begin_src emacs-lisp
+  (use-package aggressive-indent
+    :defer 3
+    :diminish
+    :hook ((emacs-lisp-mode lisp-mode scheme-mode) . aggressive-indent-mode))
+#+end_src
+
+*** Sly
+#+begin_src emacs-lisp
+  (defun sly-qlot-exec (directory)
+    (interactive (list (expand-file-name
+                        (read-directory-name "Project directory: "))))
+    (sly-start :program "sbcl"
+               :program-args `("--no-userinit" "--no-sysinit" "--load" ,(concat (file-name-as-directory directory) ".qlot/setup.lisp"))
+               :directory directory
+               :name 'qlot
+               :env (list (concat "PATH=" (mapconcat 'identity exec-path ":")))))
+  (use-package sly
+    :custom (inferior-lisp-program "sbcl"))
+  (use-package corfu
+    :custom (corfu-auto t)
+    :hook (lisp-mode . corfu-mode))
+#+end_src
+
+** Web
+*** Emmet
+#+begin_src emacs-lisp
+  (use-package emmet-mode
+    :defer t
+    :hook (js-mode . emmet-mode))
+#+end_src
+
 * Others
 #+begin_src emacs-lisp
   (setq make-backup-files nil)
@@ -1456,7 +1489,8 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
   (show-paren-mode t)
   (global-auto-revert-mode 1)
   (add-hook 'prog-mode-hook (lambda ()
-                              (electric-pair-mode 1)))
+                              (electric-pair-mode 1)
+                              (electric-indent-mode 1)))
   (setq set-mark-command-repeat-pop t)
 
   (defun ringawho/newline-at-end-of-line ()
