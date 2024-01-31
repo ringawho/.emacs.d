@@ -698,9 +698,9 @@ Now use ivy
     (use-package markdown-mode :defer t)
     :custom ((lsp-bridge-enable-hover-diagnostic t)
              (acm-enable-yas nil))
-    :bind (("C-7" . lsp-bridge-jump)
-           ("C-8" . lsp-bridge-jump-back)
-           ("C-9" . lsp-bridge-popup-documentation))
+    :bind (("M-7" . lsp-bridge-jump)
+           ("M-8" . lsp-bridge-jump-back)
+           ("M-9" . lsp-bridge-popup-documentation))
     :config
     (defun lsp-bridge--mode-line-format ()
       "Compose the LSP-bridge's mode-line."
@@ -980,6 +980,15 @@ Now try package use straight-use-package, write in config file to use package pe
   (use-package expand-region
     :defer 3
     :bind ("C-=" . er/expand-region))
+#+end_src
+
+** Move Text
+#+begin_src emacs-lisp
+  (use-package move-text
+    :straight (:type git :host github :repo "manateelazycat/move-text")
+    :bind (("C-c <up>"   . move-text-up)
+           ("C-c <down>" . move-text-down)))
+  (bind-key "C-c d" #'duplicate-dwim)
 #+end_src
 
 ** Iedit
@@ -1330,7 +1339,7 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
   (use-package auto-save
     :straight nil
     :load-path "site-lisp/auto-save"
-    :custom ((auto-save-idle 3)
+    :custom ((auto-save-idle 1.5)
              (auto-save-silent t))
     :config (auto-save-enable))
 #+end_src
