@@ -1357,7 +1357,10 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
 #+begin_src emacs-lisp
   (use-package embark
     :defer t
-    :bind ("C-." . embark-act))
+    :bind ("C-." . embark-act)
+    :custom (embark-indicators '(embark-minimal-indicator
+                                 embark-highlight-indicator
+                                 embark-isearch-highlight-indicator)))
   (use-package embark-consult
     :after embark)
 #+end_src
