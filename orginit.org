@@ -1045,8 +1045,7 @@ Now try package use straight-use-package, write in config file to use package pe
   (use-package ace-window
     :defer t
     :bind ([remap other-window] . ace-window)
-    :custom-face (aw-leading-char-face
-                  ((t (:inherit ace-jump-face-background :height 3.0)))))
+    :config (set-face-attribute 'aw-leading-char-face nil :height 2.0))
 #+end_src
 
 ** Perspective
