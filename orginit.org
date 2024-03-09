@@ -316,6 +316,11 @@ Dired and ibuffer use all-the-icons
     (set-frame-parameter nil 'scroll-bar-width 13))
 #+end_src
 
+** Frame Pixel
+#+begin_src emacs-lisp
+  (setq frame-resize-pixelwise t)
+#+end_src
+
 * Org Mode Setup
 ** Declare Org Mode Built-in
 #+begin_src emacs-lisp
