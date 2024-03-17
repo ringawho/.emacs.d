@@ -382,7 +382,7 @@ Use powershell, only avaliable on Windows
 #+begin_src emacs-lisp
   (setq org-image-actual-width nil)
 
-  (defun org-image-paste ()
+  (defun ringawho/org-image-paste ()
     "Take a screenshot into a time stamped unique-named file in the
     same directory as the org-buffer and insert a link to this file."
     (interactive)
@@ -393,6 +393,7 @@ Use powershell, only avaliable on Windows
                (filename (concat (format-time-string "%Y%m%d_%H%M%S") ".png"))
                (absolute-filename (concat pic-dir filename))
                (relative-filename (concat "./" file-base "-images/" filename))
+               ;; command is a format string. It has a "%s" which will formatted with filename
                (command (cond
                          (*is-windows* "powershell -command \"
                             Add-Type -AssemblyName System.Windows.Forms;
@@ -403,7 +404,9 @@ Use powershell, only avaliable on Windows
                             } else {
                               Write-Output 'clipboard does not contain image data'
                             }\"")
-                         (*is-mac*  "hs -c \"hs.pasteboard.readImage():saveToFile(\\\"%s\\\")\""))))
+                         (*is-mac*  "hs -c \"hs.pasteboard.readImage():saveToFile(\\\"%s\\\")\"")
+                         (*is-linux* (when (executable-find "xclip")
+                                       "xclip -selection clipboard -t image/png -o > %s")))))
           (unless (file-exists-p pic-dir)
             (make-directory pic-dir))
           (if (not command)
