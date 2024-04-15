@@ -1018,7 +1018,7 @@ Now try package use straight-use-package, write in config file to use package pe
 #+begin_src emacs-lisp
   (use-package yasnippet
     :diminish yas-minor-mode
-    :config (yas-global-mode 1))
+    :hook (after-init . yas-global-mode))
 
   (use-package yasnippet-snippets
     :defer 3)
