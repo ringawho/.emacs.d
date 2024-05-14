@@ -1052,8 +1052,10 @@ Now try package use straight-use-package, write in config file to use package pe
 
   (use-package ace-window
     :defer t
-    :bind ([remap other-window] . ace-window)
-    :config (set-face-attribute 'aw-leading-char-face nil :height 2.0))
+    :bind ("M-o" . ace-window)
+    :config
+    (ace-window-display-mode)
+    (ace-window-posframe-mode))
 #+end_src
 
 ** Perspective
@@ -1246,9 +1248,7 @@ Performance issue when edit large file.
 
 ** Elfeed
 #+begin_src emacs-lisp
-  (use-package elfeed
-    :defer t
-    :bind ("C-x w" . elfeed))
+  (use-package elfeed :defer t)
 #+end_src
 
 ** Dired subtree
