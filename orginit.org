@@ -705,7 +705,9 @@ Now use ivy
     (use-package posframe      :defer t)
     (use-package markdown-mode :defer t)
     :custom ((lsp-bridge-enable-hover-diagnostic t)
-             (acm-enable-yas nil))
+             (acm-enable-yas nil)
+             (acm-enable-capf t)
+             (acm-enable-tabnine-helper nil))
     :bind (("M-7" . lsp-bridge-jump)
            ("M-8" . lsp-bridge-jump-back)
            ("M-9" . lsp-bridge-popup-documentation))
@@ -719,12 +721,11 @@ Now use ivy
         (propertize "lsp"
                     'help-echo (format "server port: %s" lsp-bridge-server-port)
                     'face mode-face)))
-    (setq acm-enable-tabnine-helper nil)
     (dolist (hook (append '(emacs-lisp-mode-hook
-                            lisp-interaction-mode-hook)
+                            lisp-interaction-mode-hook
+                            lisp-mode-hook)
                           (ringawho/get-config :lsp-bridge-hooks)))
-      (add-hook hook (lambda ()
-                       (lsp-bridge-mode 1)))))
+      (add-hook hook (lambda () (lsp-bridge-mode 1)))))
 #+end_src
 
 #+begin_src emacs-lisp
@@ -1485,9 +1486,6 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
                :env (list (concat "PATH=" (mapconcat 'identity exec-path ":")))))
   (use-package sly
     :custom (inferior-lisp-program "sbcl"))
-  (use-package corfu
-    :custom (corfu-auto t)
-    :hook (lisp-mode . corfu-mode))
 #+end_src
 
 ** Web
