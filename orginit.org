@@ -944,35 +944,27 @@ Now use ivy
 #+end_src
 
 * Packages
-** Try (Not Used)
-Now try package use straight-use-package, write in config file to use package permanently.
-#+begin_src emacs-lisp :tangle no
-  (use-package try
-    :defer t)
-#+end_src
+** History Used packags
+1. try
+2. undo-tree
+3. beacon
+4. paredit
+5. projectile
+6. ibuffer-projectile
+7. imenu-list
+8. auctex
+9. highlight-indent-guides: Performance issue when edit large file.
+10. nswbuff
+11. dimmer
+12. rg
+13. scratch
+14. geiser
 
 ** Which-Key
 #+begin_src emacs-lisp
   (use-package which-key
     :diminish
     :config (which-key-mode))
-#+end_src
-
-** Undo Tree (Not Used)
-#+begin_src emacs-lisp :tangle no
-  (use-package undo-tree
-    :config (global-undo-tree-mode))
-#+end_src
-
-** Beacon (Not Used)
-#+begin_src emacs-lisp :tangle no
-  (use-package beacon
-    :defer 3
-    :diminish
-    :config (progn
-              (beacon-mode 1)
-              (setq beacon-size 20)
-              (setq beacon-color "#F66")))
 #+end_src
 
 ** Hungry Delete
@@ -1073,32 +1065,6 @@ Now try package use straight-use-package, write in config file to use package pe
     (add-to-list 'consult-buffer-sources persp-consult-source))
 #+end_src
 
-** Paredit (Not Used)
-#+begin_src emacs-lisp :tangle no
-  (use-package paredit
-    :hook ((emacs-lisp-mode lisp-mode scheme-mode) . enable-paredit-mode)
-    :config (define-key paredit-mode-map (kbd "C-j") nil))
-#+end_src
-
-** Projectile (Not Used)
-#+begin_src emacs-lisp :tangle no
-  (use-package projectile
-    :defer 3
-    :config (progn
-              (projectile-global-mode)
-              (define-key projectile-mode-map (kbd "C-c p") #'projectile-command-map)
-              (setq projectile-completion-system 'ivy)))
-#+end_src
-
-** Ibuffer-projectile (Not Used)
-#+begin_src emacs-lisp :tangle no
-  (use-package ibuffer-projectile
-    :hook (ibuffer . (lambda ()
-                       (ibuffer-projectile-set-filter-groups)
-                       (unless (eq ibuffer-sorting-mode 'alphabetic)
-                         (ibuffer-do-sort-by-alphabetic)))))
-#+end_src
-
 ** Ibuffer-project
 #+begin_src emacs-lisp
   (use-package ibuffer-project
@@ -1109,12 +1075,6 @@ Now try package use straight-use-package, write in config file to use package pe
                        (setq ibuffer-filter-groups (ibuffer-project-generate-filter-groups))
                        (unless (eq ibuffer-sorting-mode 'alphabetic)
                          (ibuffer-do-sort-by-alphabetic)))))
-#+end_src
-
-** imenu-list (Not Used)
-#+begin_src emacs-lisp :tangle no
-  (use-package imenu-list
-    :defer t)
 #+end_src
 
 ** Maple Explorer
@@ -1154,21 +1114,6 @@ Charset auto detector
     :config (unicad-mode))
 #+end_src
 
-** Auctex (Not Used)
-#+begin_src emacs-lisp :tangle no
-  (use-package auctex
-    :defer t)
-#+end_src
-
-** Highlight indent guides (Not Used)
-Performance issue when edit large file.
-#+begin_src emacs-lisp :tangle no
-  (use-package highlight-indent-guides
-    :diminish
-    :hook (prog-mode . highlight-indent-guides-mode)
-    :config (setq highlight-indent-guides-method 'character))
-#+end_src
-
 ** Magit
 #+begin_src emacs-lisp
   (use-package magit
@@ -1194,17 +1139,6 @@ Performance issue when edit large file.
       (setq exec-path-from-shell-arguments '("-l"))
       (when (ringawho/get-config :init-env-path)
         (exec-path-from-shell-initialize))))
-#+end_src
-
-** Nswbuff (Not Used)
-#+begin_src emacs-lisp :tangle no
-  (use-package nswbuff
-    :bind (("M-`" . nswbuff-switch-to-next-buffer)
-           ;; ("C-S-<tab>" . nswbuff-switch-to-previous-buffer)
-           :map nswbuff-override-map
-           ("b" . nswbuff-switch-to-previous-buffer)
-           ("f" . nswbuff-switch-to-next-buffer))
-    :config (set-face-background 'nswbuff-current-buffer-face "#F66"))
 #+end_src
 
 ** Hydra
@@ -1293,24 +1227,6 @@ Performance issue when edit large file.
     (advice-add 'diff-hl-define-bitmaps :after #'ringawho/diff-hl-define-bitmaps))
 #+end_src
 
-** Dimmer (Not Used)
-#+begin_src emacs-lisp :tangle no
-  (use-package dimmer
-    :hook (after-init . dimmer-mode))
-#+end_src
-
-** Ripgrep (Not Used)
-#+begin_src emacs-lisp :tangle no
-  (when (executable-find "rg")
-    (use-package rg
-      :bind (("M-?" . rg-project))))
-#+end_src
-
-** Scratch (Not Used)
-#+begin_src emacs-lisp :tangle no
-  (use-package scratch)
-#+end_src
-
 ** Smart move beginning of line
 https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-line
 #+begin_src emacs-lisp
@@ -1373,12 +1289,14 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
     :after embark)
 #+end_src
 
-** Scheme (Not Used)
-#+begin_src emacs-lisp :tangle no
-  (use-package geiser
-    :config (progn
-              (setq geiser-active-implementations '(guile))
-              (setq geiser-mode-start-repl-p t)))
+** Cyberchef
+#+begin_src emacs-lisp
+  (use-package cyberchef
+    :straight (:type git :host github
+                     :repo "ringawho/emacs-cyberchef"
+                     :files (:defaults "*.mjs" "*.js" "*.json")
+                     :pre-build (("npm" "run" "init")))
+    :config (cyberchef-start))
 #+end_src
 
 ** Run Code Online (Not Used)
