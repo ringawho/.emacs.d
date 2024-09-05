@@ -1047,6 +1047,7 @@ Now use ivy
     :defer t
     :bind ("M-o" . ace-window)
     :config
+    (set-face-attribute 'aw-leading-char-face nil :height 2.5)
     (ace-window-display-mode)
     (ace-window-posframe-mode))
 #+end_src
