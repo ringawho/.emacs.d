@@ -1405,6 +1405,9 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
                :env (list (concat "PATH=" (mapconcat 'identity exec-path ":")))))
   (use-package sly
     :custom (inferior-lisp-program "sbcl"))
+  (use-package sly-asdf
+    :after sly
+    :config (add-to-list 'sly-contribs 'sly-asdf 'append))
 #+end_src
 
 ** Web
