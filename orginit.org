@@ -892,6 +892,7 @@ Now use ivy
     (add-hook 'dired-mode-hook
               (lambda () (dired-hide-details-mode))))
   (put 'dired-find-alternate-file 'disabled nil)
+  (setq dired-listing-switches "-alh")
 #+end_src
 
 ** JSX
@@ -921,7 +922,9 @@ Now use ivy
 
   (setq isearch-lazy-count t
         isearch-wrap-pause 'no
-        isearch-repeat-on-direction-change t)
+        isearch-repeat-on-direction-change t
+        isearch-allow-scroll t
+        isearch-allow-motion t)
 #+end_src
 
 ** Hideshow
@@ -1300,6 +1303,62 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
     :config (cyberchef-start))
 #+end_src
 
+** Smart input source
+#+begin_src emacs-lisp
+  (defvar ringawho/rime-process nil)
+  (defvar ringawho/rime-process-response "")
+
+  (defun ringawho/rime-process-create-socket ()
+    "Connect to a TCP server and send a message."
+    (interactive)
+    (let* ((buffer (generate-new-buffer "*tcp-client*")))
+      (setq ringawho/rime-process
+            (open-network-stream "tcp-client" buffer "localhost" 12345))
+      (set-process-sentinel ringawho/rime-process 'ringawho/rime-process-sentinel)
+      (set-process-filter ringawho/rime-process 'ringawho/rime-process-filter)
+      (set-process-query-on-exit-flag ringawho/rime-process nil)))
+
+  (defun ringawho/rime-process-sentinel (process event)
+    "Handle connection events for the TCP client."
+    (when (string-match-p "closed\\|failed" event)
+      (kill-buffer (process-buffer process))))
+
+  (defun ringawho/rime-process-filter (process output)
+    "Handle incoming data from the TCP server."
+    (setq ringawho/rime-process-response
+          (concat ringawho/rime-process-response output)))
+
+  (defun ringawho/rime-process-send (&rest cmd)
+    "Send a message to the TCP server and wait for a response synchronously."
+    (setq ringawho/rime-process-response "")
+    (process-send-string ringawho/rime-process (string-join cmd " "))
+    (while (and (not (string-match-p "\n" ringawho/rime-process-response))
+                (accept-process-output ringawho/rime-process 0 20)))
+    ringawho/rime-process-response)
+
+  (defun ringawho/sis-get ()
+    (if (string= "true" (ringawho/rime-process-send "GetInputMode"))
+        sis-english-source
+      sis-other-source))
+
+  (defun ringawho/sis-set (source)
+    (ringawho/rime-process-send
+     "SetInputMode"
+     (if (string= sis-english-source source)
+         "true"
+       "false")))
+
+  (when (ringawho/get-config :use-sis)
+    (use-package sis
+      :config
+      (ringawho/rime-process-create-socket)
+      (setq sis-english-source "en")
+      (setq sis-other-source "zh-cn")
+      (setq sis-do-get #'ringawho/sis-get)
+      (setq sis-do-set #'ringawho/sis-set)
+      (sis-global-respect-mode)))
+#+end_src
+
 ** Run Code Online (Not Used)
 #+begin_src emacs-lisp :tangle no
   (use-package request)
@@ -1436,7 +1495,12 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
     (interactive)
     (move-end-of-line 1)
     (newline-and-indent))
-  (global-set-key (kbd "S-<return>") #'ringawho/newline-at-end-of-line)
+  (global-set-key (kbd "S-<return>") 'ringawho/newline-at-end-of-line)
+  (defun ringawho/org-newline-at-end-of-line (N)
+    (interactive "p")
+    (unless (org-table-p)
+      (ringawho/newline-at-end-of-line)))
+  (advice-add 'org-table-copy-down :before 'ringawho/org-newline-at-end-of-line)
 
   ;; (add-hook 'after-init-hook (lambda ()
   ;;                              (set-face-foreground 'show-paren-match "#FF0")
