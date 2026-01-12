@@ -15,9 +15,12 @@
       (eval-print-last-sexp)))
   (load bootstrap-file nil 'nomessage))
 
+(setq org-babel-default-header-args:emacs-lisp
+      '((:shebang . ";; -*- lexical-binding: t; -*-")
+        (:lexical . "no")))
+
 (defun load-custom-file (org-filename)
-  (let ((el-filename (concat (file-name-sans-extension org-filename) ".el"))
-        (org-babel-default-header-args:emacs-lisp '((:shebang . ";; -*- lexical-binding: t; -*-"))))
+  (let ((el-filename (concat (file-name-sans-extension org-filename) ".el")))
     (cond
      ((file-exists-p org-filename) (if (and (file-exists-p el-filename)
                                             (file-newer-than-file-p el-filename org-filename))
