@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 (setq straight-vc-git-default-clone-depth 1)
 (setq straight-process-buffer " *straight-process*")
 (setq straight-check-for-modifications '(find-when-checking))
@@ -15,7 +16,8 @@
   (load bootstrap-file nil 'nomessage))
 
 (defun load-custom-file (org-filename)
-  (let ((el-filename (concat (file-name-sans-extension org-filename) ".el")))
+  (let ((el-filename (concat (file-name-sans-extension org-filename) ".el"))
+        (org-babel-default-header-args:emacs-lisp '((:shebang . ";; -*- lexical-binding: t; -*-"))))
     (cond
      ((file-exists-p org-filename) (if (and (file-exists-p el-filename)
                                             (file-newer-than-file-p el-filename org-filename))
