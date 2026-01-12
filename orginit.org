@@ -140,7 +140,7 @@ Use ~package.el~ install ~~use-package~.
 #+end_src
 
 ** Mode line
-Install ~all-the-icons~ by ~M-x all-the-icons-install-fonts~
+Install ~nerd-icons~ by ~M-x nerd-icons-install-fonts~
 It will install fonts, but on Windows, it just download it. You should be installed manually.
 
 #+begin_src emacs-lisp :tangle no
@@ -149,25 +149,21 @@ It will install fonts, but on Windows, it just download it. You should be instal
 #+end_src
 
 #+begin_src emacs-lisp
-  (use-package all-the-icons)
-
   (use-package doom-modeline
     :config (doom-modeline-mode 1)
     :custom ((doom-modeline-height 35)
              (doom-modeline-project-detection 'project)))
 #+end_src
 
-** All the icons
-Dired and ibuffer use all-the-icons
+** Nerd icons
+Dired and ibuffer use nerd-icons
 #+begin_src emacs-lisp
-  (when (ringawho/get-config :dired-icons t)
-    (use-package all-the-icons-dired
-      :defer t
-      :hook (dired-mode . all-the-icons-dired-mode)) )
-  (when (ringawho/get-config :ibuffer-icons t)
-    (use-package all-the-icons-ibuffer
-      :defer t
-      :hook (ibuffer-mode . all-the-icons-ibuffer-mode)))
+  (use-package nerd-icons-dired
+    :defer t
+    :hook (dired-mode . nerd-icons-dired-mode))
+  (use-package nerd-icons-ibuffer
+    :defer t
+    :hook (ibuffer-mode . nerd-icons-ibuffer-mode))
 #+end_src
 
 ** Line And Column Number
@@ -646,6 +642,7 @@ Now use ivy
 #+begin_src emacs-lisp
   (use-package consult
     :after vertico
+    :demand t
     :bind (("C-x b" . consult-buffer)
            ("M-y" . consult-yank-from-kill-ring)
            ("C-S-s" . consult-line-thing-at-point)
@@ -864,6 +861,8 @@ Now use ivy
 ** Ibuffer
 #+begin_src emacs-lisp
   (defalias 'list-buffers 'ibuffer)	; or ibuffer-other-window
+  (with-eval-after-load 'ibuffer
+    (unbind-key "M-o" 'ibuffer-mode-map))
 #+end_src
 
 ** Recentf
@@ -1296,6 +1295,7 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
 ** Cyberchef
 #+begin_src emacs-lisp
   (use-package cyberchef
+    :defer 1
     :straight (:type git :host github
                      :repo "ringawho/emacs-cyberchef"
                      :files (:defaults "*.mjs" "*.js" "*.json")
@@ -1463,6 +1463,7 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
                :name 'qlot
                :env (list (concat "PATH=" (mapconcat 'identity exec-path ":")))))
   (use-package sly
+    :defer 1
     :custom (inferior-lisp-program "sbcl"))
   (use-package sly-asdf
     :after sly
@@ -1501,6 +1502,17 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
     (unless (org-table-p)
       (ringawho/newline-at-end-of-line)))
   (advice-add 'org-table-copy-down :before 'ringawho/org-newline-at-end-of-line)
+
+  (defun ringawho/delete-other-frames ()
+    "Close all other frames. Interface settings like modeline and fonts
+  will take effect immediately."
+    (interactive)
+    (dolist (frame (frame-list))
+      (unless (eq (window-frame) frame)
+        (delete-frame frame)))
+    (and (boundp 'which-key--buffer)
+         (buffer-live-p 'which-key--buffer)
+         (kill-buffer which-key--buffer)))
 
   ;; (add-hook 'after-init-hook (lambda ()
   ;;                              (set-face-foreground 'show-paren-match "#FF0")
