@@ -1624,27 +1624,6 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
           res))))
 #+end_src
 
-*** Desktop Notifications
-#+begin_src emacs-lisp
-  (defun ringawho/herdrel-alert-notify (address kind &rest args)
-    "Send Herdrel notifications via `alert'."
-    (let* ((buf (gethash address herdrel--buffers))
-           (visible (and buf (herdrel--buffer-visible-in-focused-frame-p buf)))
-           (rec (and herdrel--state (herdrel-state-terminal herdrel--state address)))
-           (where (or (ringawho/herdrel-where rec) address))
-           (summary (format "%s (%s)" where (if (eq kind 'done) "done" "blocked")))
-           (body (or (and rec (herdrel-terminal-field rec 'title))
-                     (plist-get args :body)
-                     (symbol-name kind))))
-      (when (and (or (eq herdrel-notify-sound t) (eq herdrel-notify-sound kind))
-                 (or herdrel-notify-sound-when-visible (not visible)))
-        (herdrel-play-sound kind))
-      (unless visible
-        (if (and (require 'alert nil t) (fboundp 'alert))
-            (alert body :title summary :severity (if (eq kind 'done) 'normal 'high))
-          (message "%s: %s" summary body)))))
-#+end_src
-
 *** Setup
 #+begin_src emacs-lisp
   (use-package herdrel
@@ -1657,14 +1636,11 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
           herdrel-switch-columns
           '(pin (address 2 8 ringawho/herdrel-fmt-tab-index) program name (title 12 40) cwd status)
           herdrel-vt-buffer-name-function #'ringawho/herdrel-buffer-name
-          herdrel-agents-default-sort 'group
-          herdrel-notify-sound t)
+          herdrel-agents-default-sort 'group)
     (advice-add 'herdrel-state--terminal-group :override #'ringawho/herdrel-group-from-space)
     (advice-add 'herdrel-group-names :override #'ringawho/herdrel-group-names-from-spaces)
     (advice-add 'herdrel-agents--field-sections :filter-return #'ringawho/herdrel-sort-sections-by-tab)
-    (advice-add 'herdrel-create-terminal :around #'ringawho/herdrel-create-in-space)
-    (advice-add 'herdrel--notify-event :override #'ringawho/herdrel-alert-notify)
-    (herdrel-notify-mode 1))
+    (advice-add 'herdrel-create-terminal :around #'ringawho/herdrel-create-in-space))
 #+end_src
 
 ** Herdrel HUD
