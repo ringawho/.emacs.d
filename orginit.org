@@ -1064,7 +1064,7 @@ Now use ivy
       (setq persp-mode-prefix-key "x"))
     :config
     (persp-mode)
-    (consult-customize consult--source-buffer :hidden t :default nil)
+    (consult-customize consult-source-buffer :hidden t :default nil)
     (add-to-list 'consult-buffer-sources persp-consult-source))
 #+end_src
 
@@ -1476,6 +1476,202 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
   (use-package emmet-mode
     :defer t
     :hook (js-mode . emmet-mode))
+#+end_src
+
+* AI
+** Herdrel
+*** Space & Tab Display
+#+begin_src emacs-lisp
+  (defun ringawho/herdrel--nonempty (str)
+    "Return STR when it is a non-empty string, else nil."
+    (and (stringp str) (not (string-empty-p str)) str))
+
+  (defun ringawho/herdrel--split-where (rec)
+    "Return `(SPACE . TAB)' from REC's `where' label (e.g. \"home / 2\"), or nil."
+    (when-let* ((w (and rec (ringawho/herdrel--nonempty (herdrel-state-label rec "where"))))
+                (parts (split-string w " / ")))
+      (cons (car parts) (and (cdr parts) (car (last parts))))))
+
+  (defun ringawho/herdrel-where (rec)
+    "Format REC's `where' label as \"space:tab\" (or \"space\")."
+    (when-let* ((st (ringawho/herdrel--split-where rec)))
+      (if (cdr st) (format "%s:%s" (car st) (cdr st)) (car st))))
+
+  (defun ringawho/herdrel-tab-index (rec)
+    "Return Tab index/name from REC's `where' label, or nil."
+    (cdr (ringawho/herdrel--split-where rec)))
+
+  (defun ringawho/herdrel-fmt-tab-index (addr)
+    "Display Tab index in overview columns, falling back to ADDR."
+    (or (ringawho/herdrel-tab-index (bound-and-true-p herdrel-column-record)) addr))
+
+  (defun ringawho/herdrel-buffer-name (address rec)
+    "Name Herdrel VT buffers using `space:tab' when available."
+    (format herdrel-vt-buffer-name-format
+            (or (ringawho/herdrel-where rec) address)))
+
+  (defun ringawho/herdrel-group-from-space (record)
+    "Map Herdr.app Space name from `where' label to Herdrel group."
+    (car (ringawho/herdrel--split-where record)))
+
+  (defun ringawho/herdrel-group-names-from-spaces ()
+    "Return unique Space names across live terminals."
+    (delete-dups
+     (delq nil
+           (mapcar #'ringawho/herdrel-group-from-space
+                   (herdrel-terminals :live t)))))
+#+end_src
+
+*** Sort by Tab Index
+#+begin_src emacs-lisp
+  (defun ringawho/herdrel--tab-sort-key (rec)
+    (let ((idx (ringawho/herdrel-tab-index rec)))
+      (cond
+       ((and idx (string-match-p "\\`[0-9]+\\'" idx))
+        (cons 0 (string-to-number idx)))
+       (idx (cons 1 idx))
+       (t (cons 2 (or (plist-get rec :address) ""))))))
+
+  (defun ringawho/herdrel--tab-less-p (r1 r2)
+    (let ((k1 (ringawho/herdrel--tab-sort-key r1))
+          (k2 (ringawho/herdrel--tab-sort-key r2)))
+      (if (/= (car k1) (car k2))
+          (< (car k1) (car k2))
+        (if (numberp (cdr k1))
+            (< (cdr k1) (cdr k2))
+          (string< (cdr k1) (cdr k2))))))
+
+  (defun ringawho/herdrel-sort-sections-by-tab (sections)
+    (dolist (sec sections sections)
+      (setf (plist-get sec :members)
+            (sort (copy-sequence (plist-get sec :members))
+                  (lambda (a b) (ringawho/herdrel--tab-less-p (car a) (car b)))))))
+#+end_src
+
+*** Create Terminal in Space
+#+begin_src emacs-lisp
+  (defun ringawho/herdrel--gen-id (prefix)
+    (concat prefix (md5 (format "%s-%s-%s" (float-time) (random) (emacs-pid)))))
+
+  (defun ringawho/herdrel--find-space (name)
+    "Find existing Space NAME and return `(SP-ID . NEXT-TAB-IDX)', or nil."
+    (let ((sp-id nil)
+          (max-tab 0))
+      (dolist (rec (herdrel-terminals :live t))
+        (when-let* ((sid (ringawho/herdrel--nonempty (herdrel-state-label rec "herdr.space")))
+                    (st (ringawho/herdrel--split-where rec))
+                    ((equal (car st) name)))
+          (setq sp-id sid)
+          (let ((tab-str (cdr st)))
+            (when (and tab-str (string-match-p "\\`[0-9]+\\'" tab-str))
+              (setq max-tab (max max-tab (string-to-number tab-str)))))))
+      (unless sp-id
+        (when-let* ((doc (ignore-errors (herdrel-state-doc-get herdrel--conn "herdr-app")))
+                    (spaces (plist-get (plist-get doc :value) :spaces)))
+          (seq-doseq (sp spaces)
+            (let* ((folder (ringawho/herdrel--nonempty (plist-get sp :folder)))
+                   (sname (or (ringawho/herdrel--nonempty (plist-get sp :name))
+                              (and folder (file-name-nondirectory (directory-file-name folder))))))
+              (when (equal sname name)
+                (setq sp-id (plist-get sp :id)
+                      max-tab (length (plist-get sp :tabs))))))))
+      (when sp-id
+        (cons sp-id (1+ (max 0 max-tab))))))
+
+  (defun ringawho/herdrel-create-in-space (orig-fn &rest args)
+    "Map local `herdrel-create-terminal' :group to a Herdr Space without Herdr.app."
+    (let* ((group (ringawho/herdrel--nonempty (plist-get args :group)))
+           (on (ringawho/herdrel--nonempty (plist-get args :on))))
+      (if (or (null group) on)
+          (apply orig-fn args)
+        (let* ((found (ringawho/herdrel--find-space group))
+               (new-space-p (null found))
+               (sp-id (if found (car found) (ringawho/herdrel--gen-id "sp")))
+               (tab-id (ringawho/herdrel--gen-id "tb"))
+               (next-idx (if found (cdr found) 1))
+               (cwd (directory-file-name
+                     (expand-file-name (or (ringawho/herdrel--nonempty (plist-get args :cwd))
+                                           default-directory))))
+               (clean-args (plist-put (copy-sequence args) :group nil))
+               (res (apply orig-fn clean-args))
+               (addr (car res)))
+          (herdrel--rpc 'terminal.label
+                        (list :terminal addr
+                              :labels (list :herdr.space sp-id
+                                            :herdr.tab tab-id
+                                            :where (format "%s / %d" group next-idx))))
+          (when new-space-p
+            (let* ((pane-id (ringawho/herdrel--gen-id "pa"))
+                   (new-sp (list :folder cwd
+                                 :id sp-id
+                                 :name group
+                                 :tabs (vector
+                                        (list :id tab-id
+                                              :name ""
+                                              :root (list :children
+                                                          (vector (list :content (list :terminal addr)
+                                                                        :id pane-id
+                                                                        :type "block"))
+                                                          :id tab-id
+                                                          :type "row"))))))
+              (ignore-errors
+                (herdrel-state-doc-cas-update
+                 herdrel--conn "herdr-app"
+                 (lambda (cur)
+                   (let* ((base (if (listp cur) (copy-sequence cur) nil))
+                          (spaces (append (plist-get base :spaces) nil)))
+                     (plist-put base :spaces (vconcat spaces (list new-sp)))))))))
+          res))))
+#+end_src
+
+*** Desktop Notifications
+#+begin_src emacs-lisp
+  (defun ringawho/herdrel-alert-notify (address kind &rest args)
+    "Send Herdrel notifications via `alert'."
+    (let* ((buf (gethash address herdrel--buffers))
+           (visible (and buf (herdrel--buffer-visible-in-focused-frame-p buf)))
+           (rec (and herdrel--state (herdrel-state-terminal herdrel--state address)))
+           (where (or (ringawho/herdrel-where rec) address))
+           (summary (format "%s (%s)" where (if (eq kind 'done) "done" "blocked")))
+           (body (or (and rec (herdrel-terminal-field rec 'title))
+                     (plist-get args :body)
+                     (symbol-name kind))))
+      (when (and (or (eq herdrel-notify-sound t) (eq herdrel-notify-sound kind))
+                 (or herdrel-notify-sound-when-visible (not visible)))
+        (herdrel-play-sound kind))
+      (unless visible
+        (if (and (require 'alert nil t) (fboundp 'alert))
+            (alert body :title summary :severity (if (eq kind 'done) 'normal 'high))
+          (message "%s: %s" summary body)))))
+#+end_src
+
+*** Setup
+#+begin_src emacs-lisp
+  (use-package herdrel
+    :straight (:host github :repo "ChyuWei/herdrel")
+    :bind-keymap ("C-c h" . herdrel-command-map))
+
+  (with-eval-after-load 'herdrel
+    (setq herdrel-agents-columns
+          '(pin (address 2 8 ringawho/herdrel-fmt-tab-index) program name (title 12 40) cwd-name status-duration status)
+          herdrel-switch-columns
+          '(pin (address 2 8 ringawho/herdrel-fmt-tab-index) program name (title 12 40) cwd status)
+          herdrel-vt-buffer-name-function #'ringawho/herdrel-buffer-name
+          herdrel-agents-default-sort 'group
+          herdrel-notify-sound t)
+    (advice-add 'herdrel-state--terminal-group :override #'ringawho/herdrel-group-from-space)
+    (advice-add 'herdrel-group-names :override #'ringawho/herdrel-group-names-from-spaces)
+    (advice-add 'herdrel-agents--field-sections :filter-return #'ringawho/herdrel-sort-sections-by-tab)
+    (advice-add 'herdrel-create-terminal :around #'ringawho/herdrel-create-in-space)
+    (advice-add 'herdrel--notify-event :override #'ringawho/herdrel-alert-notify)
+    (herdrel-notify-mode 1))
+#+end_src
+
+** Herdrel HUD
+#+begin_src emacs-lisp
+  (use-package herdrel-hud
+    :straight (:host github :repo "ringawho/herdrel-hud")
+    :config (herdrel-hud-mode 1))
 #+end_src
 
 * Others
