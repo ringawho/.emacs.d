@@ -635,7 +635,7 @@ Now use ivy
   (use-package orderless
     :after vertico
     :custom ((completion-styles '(orderless))
-             (orderless-component-separator #'orderless-escapable-split-on-space)))
+             (orderless-component-separator #'orderless-escapable-split)))
 #+end_src
 
 ** Consult
@@ -1627,7 +1627,8 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
 *** Setup
 #+begin_src emacs-lisp
   (use-package herdrel
-    :straight (:host github :repo "ChyuWei/herdrel")
+    :straight (:host github :repo "ChyuWei/herdrel"
+               :files (:defaults "assets"))
     :bind-keymap ("C-c h" . herdrel-command-map))
 
   (with-eval-after-load 'herdrel
@@ -1636,6 +1637,7 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
           herdrel-switch-columns
           '(pin (address 2 8 ringawho/herdrel-fmt-tab-index) program name (title 12 40) cwd status)
           herdrel-vt-buffer-name-function #'ringawho/herdrel-buffer-name
+          herdrel-vt-hide-cursor-while-streaming nil
           herdrel-agents-default-sort 'group)
     (advice-add 'herdrel-state--terminal-group :override #'ringawho/herdrel-group-from-space)
     (advice-add 'herdrel-group-names :override #'ringawho/herdrel-group-names-from-spaces)
@@ -1659,6 +1661,7 @@ https://github.com/sachac/.emacs.d/blob/gh-pages/Sacha.org#move-to-beginning-of-
   (delete-selection-mode 1)
   (show-paren-mode t)
   (global-auto-revert-mode 1)
+  (repeat-mode 1)
   (add-hook 'prog-mode-hook (lambda ()
                               (electric-pair-mode 1)
                               (electric-indent-mode 1)))
